@@ -1,6 +1,24 @@
 # Setup
 
-Eenmalig, ongeveer 20 minuten. Volg de stappen op volgorde.
+## Status (21 december 2026)
+
+Al gedaan:
+- GitHub-repo `casperdijkvan-lgtm/commune-app`, Pages staat op **GitHub Actions**
+- Supabase-project `commune-app` (ref `bsjtcuyoksxtanewoxfl`), database ingericht
+- Site URL en Redirect URLs ingesteld
+- Edge Function `ics` gepubliceerd, Verify JWT uit
+- Repository-variabele `VITE_SUPABASE_URL` = `https://bsjtcuyoksxtanewoxfl.supabase.co`
+
+Nog te doen (zelf, omdat het sleutels zijn):
+1. **Publishable key** kopiëren: Supabase → Project Settings → API Keys → *Publishable key* (`sb_publishable_…`).
+   Zet hem op GitHub: repo → Settings → Secrets and variables → Actions → **Variables** → New variable
+   `VITE_SUPABASE_ANON_KEY`. Daarna: Actions → *Deploy naar GitHub Pages* → **Run workflow**.
+2. **Google-login** (optioneel, zie stap 2 hieronder).
+3. Lokaal: `cp .env.example .env.local` en vul dezelfde URL + key in.
+
+---
+
+Hieronder het volledige stappenplan, voor als je het opnieuw moet doen.
 
 ## 1. Supabase-project
 
@@ -16,7 +34,7 @@ Eenmalig, ongeveer 20 minuten. Volg de stappen op volgorde.
   - `https://casperdijkvan-lgtm.github.io/commune-app/**`
   - `http://localhost:5173/**`
 
-**Authentication → Email Templates → Magic Link**: zet de code in de mail, zodat je ook kunt inloggen vanuit de app op je beginscherm (de link opent anders in Safari):
+**E-mailtemplate (optioneel, vereist eigen SMTP)**: op het gratis plan kun je de mail niet aanpassen; de inloglink werkt alleen in dezelfde browser waarin je hem aanvroeg. Met eigen SMTP (Authentication → Emails → SMTP Settings) kun je de code in de mail zetten, zodat inloggen ook vanuit de app op je beginscherm werkt:
 
 ```html
 <h2>Inloggen bij Commune</h2>
