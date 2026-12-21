@@ -8,6 +8,7 @@ Al gedaan:
 - Site URL en Redirect URLs ingesteld
 - Edge Function `ics` gepubliceerd, Verify JWT uit
 - Repository-variabele `VITE_SUPABASE_URL` = `https://bsjtcuyoksxtanewoxfl.supabase.co`
+- Toegangslijst (`20261221010000_allowlist.sql`) uitgevoerd en **Confirm email** uitgezet (geen mails bij aanmelden)
 
 Nog te doen (zelf, omdat het sleutels zijn):
 1. **Publishable key** kopiëren: Supabase → Project Settings → API Keys → *Publishable key* (`sb_publishable_…`).
@@ -23,8 +24,9 @@ Hieronder het volledige stappenplan, voor als je het opnieuw moet doen.
 ## 1. Supabase-project
 
 1. Ga naar https://supabase.com/dashboard → **New project**. Naam `commune-app`, regio **West EU (Frankfurt)** of **Amsterdam**, kies een databasewachtwoord.
-2. **SQL Editor** → **New query** → plak de volledige inhoud van `supabase/migrations/20261221000000_init.sql` → **Run**.
-3. **Project Settings → API**: noteer de **Project URL** en de **anon public** key.
+2. **SQL Editor** → **New query** → plak de volledige inhoud van `supabase/migrations/20261221000000_init.sql` → **Run**. Doe daarna hetzelfde met `20261221010000_allowlist.sql`.
+3. **Authentication → Sign In / Providers → Email**: zet **Confirm email** uit, zodat er bij aanmelden geen mail wordt gestuurd.
+4. **Project Settings → API**: noteer de **Project URL** en de **anon public** key.
 
 ## 2. Inloggen instellen
 
@@ -83,8 +85,8 @@ De app staat dan op https://casperdijkvan-lgtm.github.io/commune-app/
 
 ## 5. Eerste gebruik
 
-1. Open de app, log in, kies **Nieuw huishouden** (Casper, Robin, Senne, Martijn en Julie staan al klaar).
+1. Open de app, kies **Account maken** met je e-mailadres en een wachtwoord, en maak het huishouden aan (Casper, Robin, Senne, Martijn en Julie staan al klaar). Alleen de allereerste gebruiker kan dit zonder op de lijst te staan.
 2. Kies wie jij bent.
-3. **Instellingen → Uitnodigen** → stuur de link naar je huisgenoten.
+3. **Instellingen → Toegang**: voeg de e-mailadressen van je huisgenoten toe en koppel ze aan hun naam. Zij kiezen bij **Account maken** zelf een wachtwoord.
 4. Op de iPhone: Safari → Deel → **Zet op beginscherm**.
 5. **Instellingen → Agenda op iPhone en Mac** → *Abonneren in Agenda*.
