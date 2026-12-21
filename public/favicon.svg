@@ -1,1 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#1d7865"/><path d="M128 250 256 140l128 110v122a20 20 0 0 1-20 20H148a20 20 0 0 1-20-20z" fill="#f7f6f3"/><rect x="214" y="300" width="84" height="92" rx="14" fill="#1d7865"/><circle cx="256" cy="236" r="26" fill="#2a967d"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2fa585"/>
+      <stop offset="0.55" stop-color="#1d7865"/>
+      <stop offset="1" stop-color="#11493f"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.28" cy="0.18" r="0.75">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="house" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#eef6f2"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="22" stdDeviation="26" flood-color="#062a24" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" rx="228" fill="url(#bg)"/>
+  <rect width="1024" height="1024" rx="228" fill="url(#glow)"/>
+  <!-- huis -->
+  <path filter="url(#shadow)" fill="url(#house)" d="M512 196c14 0 28 5 39 14l244 204c15 13 24 32 24 52v300c0 37-30 67-67 67H272c-37 0-67-30-67-67V466c0-20 9-39 24-52l244-204c11-9 25-14 39-14z"/>
+  <!-- tafel -->
+  <circle cx="512" cy="600" r="88" fill="#1d7865"/>
+  <circle cx="512" cy="600" r="50" fill="#ffffff" opacity="0.95"/>
+  <circle cx="512" cy="600" r="30" fill="#2fa585" opacity="0.35"/>
+  <!-- vijf bewoners rond de tafel -->
+  <g>
+    <circle cx="512" cy="452" r="44" fill="#e76f51"/>
+    <circle cx="653" cy="554" r="44" fill="#d4a017"/>
+    <circle cx="599" cy="720" r="44" fill="#3b82f6"/>
+    <circle cx="425" cy="720" r="44" fill="#8e6cc0"/>
+    <circle cx="371" cy="554" r="44" fill="#2a9d8f"/>
+  </g>
+</svg>
