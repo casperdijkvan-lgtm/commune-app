@@ -238,3 +238,8 @@ create policy planbord_update on storage.objects for update to authenticated
   using (bucket_id = 'planbord' and public.is_member(((storage.foldername(name))[1])::uuid));
 create policy planbord_delete on storage.objects for delete to authenticated
   using (bucket_id = 'planbord' and public.is_member(((storage.foldername(name))[1])::uuid));
+
+-- ─── API-toegang (RLS hierboven bepaalt wat iemand echt mag) ───────────────────
+
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
