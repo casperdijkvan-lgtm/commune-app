@@ -6,7 +6,7 @@ import { HouseholdProvider, useStore } from './lib/store';
 import { isConfigured, supabase } from './lib/supabase';
 import type { CalEvent, Household, Person, Role } from './lib/types';
 import { Agenda } from './screens/Agenda';
-import { Auth } from './screens/Auth';
+import { Auth, NewPassword } from './screens/Auth';
 import { Chores } from './screens/Chores';
 import { EventSheet } from './screens/EventSheet';
 import { Onboarding, PickMe } from './screens/Onboarding';
@@ -14,33 +14,22 @@ import { Settings } from './screens/Settings';
 import { Shopping } from './screens/Shopping';
 import { Week } from './screens/Week';
 
-const PENDING_KEY = 'commune.pendingInvite';
-
-/** Uitnodigingslink: #/join/CODE → bewaren tot na het inloggen */
-function capturePendingInvite(): string | null {
-  const m = location.hash.match(/^#\/join\/([A-Za-z0-9]+)/);
-  if (m) {
-    localStorage.setItem(PENDING_KEY, m[1].toUpperCase());
-    history.replaceState(null, '', `${location.pathname}${location.search}#/week`);
-  }
-  return localStorage.getItem(PENDING_KEY);
-}
-
 type Membership = { household: Household; role: Role } | null;
 
 export default function App() {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
   const [membership, setMembership] = useState<Membership | undefined>(undefined);
-  const [pendingCode, setPendingCode] = useState<string | null>(() => capturePendingInvite());
   const [pickMe, setPickMe] = useState<Person[] | null>(null);
+  const [recovery, setRecovery] = useState(false);
 
   useEffect(() => {
     if (!isConfigured) return;
     void supabase.auth.getSession().then(({ data }) => setSession(data.session));
-    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
-    const onHash = () => setPendingCode(capturePendingInvite());
-    window.addEventListener('hashchange', onHash);
-    return () => { data.subscription.unsubscribe(); window.removeEventListener('hashchange', onHash); };
+    const { data } = supabase.auth.onAuthStateChange((event, s) => {
+      if (event === 'PASSWORD_RECOVERY') setRecovery(true);
+      setSession(s);
+    });
+    return () => data.subscription.unsubscribe();
   }, []);
 
   const userId = session?.user.id;
@@ -62,14 +51,10 @@ export default function App() {
 
   useEffect(() => {
     if (!userId) { setMembership(undefined); return; }
-    void loadMembership().then((m) => {
-      if (m) { localStorage.removeItem(PENDING_KEY); setPendingCode(null); }
-    });
+    void loadMembership();
   }, [userId, loadMembership]);
 
   const afterOnboarding = async () => {
-    localStorage.removeItem(PENDING_KEY);
-    setPendingCode(null);
     const m = await loadMembership();
     if (m && userId) {
       const { data } = await supabase.from('persons').select('*').eq('household_id', m.household.id).eq('is_resident', true).eq('archived', false).order('sort');
@@ -81,7 +66,8 @@ export default function App() {
   if (!isConfigured) return <NotConfigured />;
   if (session === undefined || (session && membership === undefined)) return <Loading />;
   if (!session) return <Auth />;
-  if (!membership) return <Onboarding pendingCode={pendingCode} onDone={() => void afterOnboarding()} />;
+  if (recovery) return <NewPassword onDone={() => setRecovery(false)} />;
+  if (!membership) return <Onboarding onDone={() => void afterOnboarding()} />;
   if (pickMe) return <PickMe persons={pickMe} userId={session.user.id} onDone={() => setPickMe(null)} />;
 
   return (
