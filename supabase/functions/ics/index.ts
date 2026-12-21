@@ -53,7 +53,15 @@ Deno.serve(async (req) => {
   const token = new URL(req.url).searchParams.get("token");
   if (!token) return new Response("Token ontbreekt", { status: 400 });
 
-  const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
+  // Service key: oude naam of het nieuwe sleutelsysteem
+  let serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+  if (!serviceKey) {
+    try {
+      const keys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
+      serviceKey = keys.default ?? Object.values(keys)[0] ?? "";
+    } catch { /* leeg */ }
+  }
+  const sb = createClient(Deno.env.get("SUPABASE_URL")!, serviceKey, {
     auth: { persistSession: false },
   });
 
