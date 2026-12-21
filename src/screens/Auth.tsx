@@ -83,20 +83,26 @@ export function Auth() {
           ) : (
             <form onSubmit={verify} className="space-y-3">
               <p className="text-sm text-stone-600 dark:text-stone-300">
-                We hebben een mail gestuurd naar <strong>{email}</strong>. Klik op de link, of vul hieronder de code uit de mail in.
-                Dat laatste werkt het best als je de app op je beginscherm hebt gezet.
+                We hebben een mail gestuurd naar <strong>{email}</strong>. Klik op de link in de mail en open hem in
+                dezelfde browser als waarin je hem aanvroeg. Op de iPhone werkt <strong>Doorgaan met Google</strong> het
+                makkelijkst vanuit de app op je beginscherm.
               </p>
-              <input
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 8))}
-                placeholder="123456"
-                className="input text-center text-2xl tracking-[0.4em]"
-              />
-              <button type="submit" disabled={busy || code.length < 6} className="btn-primary w-full py-3">
-                {busy ? 'Controleren…' : 'Inloggen'}
-              </button>
+              <details className="text-sm text-stone-500">
+                <summary className="cursor-pointer">Staat er een code in de mail?</summary>
+                <div className="mt-3 space-y-3">
+                  <input
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    value={code}
+                    onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 8))}
+                    placeholder="123456"
+                    className="input text-center text-2xl tracking-[0.4em]"
+                  />
+                  <button type="submit" disabled={busy || code.length < 6} className="btn-primary w-full py-3">
+                    {busy ? 'Controleren…' : 'Inloggen met code'}
+                  </button>
+                </div>
+              </details>
               <button type="button" onClick={() => { setSent(false); setCode(''); }} className="w-full text-sm text-stone-500">
                 Ander e-mailadres
               </button>
