@@ -6,14 +6,7 @@ import { errorMessage, supabase } from '../lib/supabase';
 const redirectTo = () => `${location.origin}${location.pathname}`;
 
 export function Logo({ size = 56 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 512 512" aria-hidden>
-      <rect width="512" height="512" rx="120" fill="#1d7865" />
-      <path d="M128 250 256 140l128 110v122a20 20 0 0 1-20 20H148a20 20 0 0 1-20-20z" fill="#f7f6f3" />
-      <rect x="214" y="300" width="84" height="92" rx="14" fill="#1d7865" />
-      <circle cx="256" cy="236" r="26" fill="#2a967d" />
-    </svg>
-  );
+  return <img src={`${import.meta.env.BASE_URL}favicon.svg`} width={size} height={size} alt="" className="drop-shadow-md" />;
 }
 
 /** Supabase-foutmeldingen in gewone taal */
