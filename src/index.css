@@ -2,17 +2,17 @@
 
 @theme {
   --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Inter, Roboto, sans-serif;
-  --color-accent-50: #eefaf5;
-  --color-accent-100: #d5f2e6;
-  --color-accent-200: #ade3cf;
-  --color-accent-300: #79ceb3;
-  --color-accent-400: #45b193;
-  --color-accent-500: #2a967d;
-  --color-accent-600: #1d7865;
-  --color-accent-700: #1a6053;
-  --color-accent-800: #184d44;
-  --color-accent-900: #163f39;
-  --color-accent-950: #0a2421;
+  --color-accent-50: #f0f0ff;
+  --color-accent-100: #e3e2ff;
+  --color-accent-200: #cbc9fe;
+  --color-accent-300: #a9a5fb;
+  --color-accent-400: #8780f6;
+  --color-accent-500: #6c63f1;
+  --color-accent-600: #5048e0;
+  --color-accent-700: #4136c4;
+  --color-accent-800: #362e9e;
+  --color-accent-900: #2f2a7d;
+  --color-accent-950: #1d1849;
   --animate-up: up 220ms cubic-bezier(0.2, 0.9, 0.3, 1);
   --animate-fade: fade 180ms ease-out;
   @keyframes up { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
