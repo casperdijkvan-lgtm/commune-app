@@ -61,7 +61,7 @@ export function Week(props: { onOpenEvent(e: CalEvent): void }) {
         </button>
       </div>
 
-      <div className="flex flex-1 flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5 dark:bg-stone-900 dark:ring-white/10">
+      <div className="flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5 dark:bg-stone-900 dark:ring-white/10">
         <div className="grid items-end gap-x-1 border-b border-stone-100 px-1.5 pt-1.5 pb-1 dark:border-stone-800" style={{ gridTemplateColumns: cols }}>
           <span />
           {s.residents.map((p) => (
@@ -209,7 +209,7 @@ function DayRow(props: { date: string; cols: string; isToday: boolean; isPast: b
 
   return (
     <section
-      className={`grid flex-1 content-center items-center gap-x-1 border-b border-stone-100 px-1.5 py-0.5 last:border-b-0 dark:border-stone-800 ${
+      className={`grid items-center gap-x-1 border-b border-stone-100 px-1.5 py-1 last:border-b-0 dark:border-stone-800 ${
         props.isToday ? 'bg-accent-50 dark:bg-accent-950/40' : ''
       } ${props.isPast ? 'opacity-55' : ''}`}
       style={{ gridTemplateColumns: props.cols }}
