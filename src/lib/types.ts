@@ -72,3 +72,11 @@ export interface CalendarToken {
   household_id: string;
   created_at: string;
 }
+
+export interface AllowedEmail {
+  email: string;
+  household_id: string;
+  role: Role;
+  person_id: string | null;
+  created_at: string;
+}
