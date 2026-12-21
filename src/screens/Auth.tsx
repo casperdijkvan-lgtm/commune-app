@@ -1,6 +1,4 @@
 import { useState, type FormEvent } from 'react';
-import { IconGoogle } from '../components/Icons';
-import { Segmented } from '../components/ui';
 import { errorMessage, supabase } from '../lib/supabase';
 
 const redirectTo = () => `${location.origin}${location.pathname}`;
@@ -23,7 +21,7 @@ export function authError(e: unknown): string {
   return msg;
 }
 
-type Mode = 'login' | 'signup' | 'forgot';
+type Mode = 'login' | 'forgot';
 
 export function Auth() {
   const [mode, setMode] = useState<Mode>('login');
@@ -43,11 +41,6 @@ export function Auth() {
       if (mode === 'login') {
         const { error } = await supabase.auth.signInWithPassword({ email: mail, password });
         if (error) throw error;
-      } else if (mode === 'signup') {
-        if (password.length < 8) throw new Error('Kies een wachtwoord van minstens 8 tekens.');
-        const { data, error } = await supabase.auth.signUp({ email: mail, password, options: { emailRedirectTo: redirectTo() } });
-        if (error) throw error;
-        if (!data.session) setInfo('Account aangemaakt. Je kunt nu inloggen.');
       } else {
         const { error } = await supabase.auth.resetPasswordForEmail(mail, { redirectTo: redirectTo() });
         if (error) throw error;
@@ -60,12 +53,6 @@ export function Auth() {
     }
   };
 
-  const google = async () => {
-    setError(null);
-    const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: redirectTo() } });
-    if (error) setError(authError(error));
-  };
-
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center px-6 py-10">
       <div className="w-full max-w-sm">
@@ -76,14 +63,8 @@ export function Auth() {
         </div>
 
         <div className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-black/5 dark:bg-stone-900 dark:ring-white/10">
-          {mode !== 'forgot' && (
-            <div className="mb-5">
-              <Segmented
-                value={mode}
-                onChange={(m) => { setMode(m); setError(null); setInfo(null); }}
-                options={[{ value: 'login', label: 'Inloggen' }, { value: 'signup', label: 'Account maken' }]}
-              />
-            </div>
+          {mode === 'login' && (
+            <h2 className="mb-4 text-lg font-semibold">Inloggen</h2>
           )}
           {mode === 'forgot' && (
             <div className="mb-4">
@@ -106,18 +87,15 @@ export function Auth() {
               <input
                 type="password"
                 required
-                autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder={mode === 'signup' ? 'Kies een wachtwoord (min. 8 tekens)' : 'Wachtwoord'}
+                placeholder="Wachtwoord"
                 className="input"
               />
             )}
-            {mode === 'signup' && (
-              <p className="text-xs text-stone-500">Alleen e-mailadressen die de beheerder heeft toegevoegd kunnen een account maken.</p>
-            )}
             <button type="submit" disabled={busy} className="btn-primary w-full py-3">
-              {busy ? 'Bezig…' : mode === 'login' ? 'Inloggen' : mode === 'signup' ? 'Account maken' : 'Stuur mail'}
+              {busy ? 'Bezig…' : mode === 'login' ? 'Inloggen' : 'Stuur mail'}
             </button>
           </form>
 
@@ -130,17 +108,6 @@ export function Auth() {
             <button type="button" onClick={() => { setMode('login'); setError(null); setInfo(null); }} className="mt-3 w-full text-sm text-stone-500">
               Terug naar inloggen
             </button>
-          )}
-
-          {mode !== 'forgot' && (
-            <>
-              <div className="my-5 flex items-center gap-3 text-xs text-stone-400">
-                <span className="h-px flex-1 bg-stone-200 dark:bg-stone-700" /> of <span className="h-px flex-1 bg-stone-200 dark:bg-stone-700" />
-              </div>
-              <button onClick={() => void google()} className="btn-secondary w-full gap-2.5 py-3">
-                <IconGoogle /> Doorgaan met Google
-              </button>
-            </>
           )}
 
           {info && <p className="mt-3 rounded-xl bg-accent-50 px-3 py-2 text-sm text-accent-800 dark:bg-accent-950/50 dark:text-accent-200">{info}</p>}

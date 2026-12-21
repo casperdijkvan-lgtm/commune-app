@@ -131,7 +131,13 @@ function Shell() {
         </div>
       </header>
 
-      <main className="px-4 pt-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))]">
+      <main
+        className={
+          tab === 'week'
+            ? 'flex min-h-[calc(100dvh-3.75rem-1px-env(safe-area-inset-top))] flex-col px-3 pt-1.5 pb-[calc(4.75rem+env(safe-area-inset-bottom))]'
+            : 'px-4 pt-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))]'
+        }
+      >
         {tab === 'week' && <Week onOpenEvent={openEvent} />}
         {tab === 'boodschappen' && <Shopping />}
         {tab === 'klusjes' && <Chores />}

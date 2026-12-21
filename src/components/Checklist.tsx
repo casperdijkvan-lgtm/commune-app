@@ -60,9 +60,12 @@ export function Checklist<T extends ListItem>(props: {
   );
 
   return (
-    <div className="space-y-4">
-      <form onSubmit={submit} className="sticky top-[calc(3.75rem+env(safe-area-inset-top))] z-20 -mx-1 px-1 pt-1">
-        <div className="flex items-center gap-2 rounded-2xl bg-white p-1.5 shadow-sm ring-1 ring-black/5 focus-within:ring-2 focus-within:ring-accent-500 dark:bg-stone-900 dark:ring-white/10">
+    <div className="space-y-4 pb-16">
+      <form
+        onSubmit={submit}
+        className="fixed inset-x-0 bottom-[calc(4.4rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-2xl px-4 pb-2"
+      >
+        <div className="flex items-center gap-2 rounded-2xl bg-white p-1.5 shadow-lg ring-1 ring-black/5 focus-within:ring-2 focus-within:ring-accent-500 dark:bg-stone-900 dark:ring-white/10">
           <input
             value={text}
             onChange={(e) => setText(e.target.value)}

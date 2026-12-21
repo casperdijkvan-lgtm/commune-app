@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react';
-import { IconBed, IconCamera, IconCar, IconExpand, IconLeft, IconPlus, IconRight, IconStar, IconX, IconClock } from '../components/Icons';
-import { Spinner } from '../components/ui';
+import { IconBed, IconCamera, IconCar, IconCheck, IconExpand, IconLeft, IconPlus, IconRight, IconStar, IconX, IconClock } from '../components/Icons';
+import { Sheet, Spinner } from '../components/ui';
 import { textOn } from '../lib/colors';
-import { addDays, dayMonth, isoWeekNumber, startOfWeek, today, weekDays, weekdayIndex, weekdayName, weekLabel } from '../lib/dates';
+import { addDays, dayMonth, isoWeekNumber, startOfWeek, today, weekDays, weekdayIndex, weekdayName, weekLabel, WEEKDAY_LETTERS } from '../lib/dates';
 import { eventTitle, eventWhen, isOnDay, KIND_COLOR, sortEvents, staysForDinner } from '../lib/events';
 import { entryKey, useStore } from '../lib/store';
 import type { CalEvent, MealStatus, Person } from '../lib/types';
@@ -24,28 +24,61 @@ export function Week(props: { onOpenEvent(e: CalEvent): void }) {
   const nextWeek = addDays(thisWeek, 7);
   const showSundayPrompt = weekdayIndex(t) === 6 && weekStart === thisWeek && !s.photos.has(nextWeek);
 
+  const [photoOpen, setPhotoOpen] = useState(false);
+  const hasPhoto = s.photos.has(weekStart);
+  const cols = `2.25rem repeat(${s.residents.length}, minmax(0, 1fr)) 1.75rem`;
+
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between gap-2">
-        <button className="btn-icon" onClick={() => setWeekStart(addDays(weekStart, -7))} aria-label="Vorige week"><IconLeft /></button>
-        <div className="text-center">
+    <div className="flex flex-1 flex-col gap-1">
+      <div className="flex items-center gap-1">
+        <button className="btn-icon size-9" onClick={() => setWeekStart(addDays(weekStart, -7))} aria-label="Vorige week"><IconLeft /></button>
+        <button
+          type="button"
+          onClick={() => setWeekStart(thisWeek)}
+          disabled={weekStart === thisWeek}
+          className="min-w-0 flex-1 text-center leading-tight"
+          aria-label={weekStart === thisWeek ? undefined : 'Naar deze week'}
+        >
           <div className="text-[15px] font-semibold">Week {isoWeekNumber(weekStart)}</div>
-          <div className="text-xs text-stone-500">{weekLabel(weekStart)}</div>
-        </div>
-        <button className="btn-icon" onClick={() => setWeekStart(addDays(weekStart, 7))} aria-label="Volgende week"><IconRight /></button>
+          <div className="text-xs text-stone-500">
+            {weekLabel(weekStart)}
+            {weekStart !== thisWeek && <span className="font-medium text-accent-700 dark:text-accent-400"> · naar nu</span>}
+          </div>
+        </button>
+        <button className="btn-icon size-9" onClick={() => setWeekStart(addDays(weekStart, 7))} aria-label="Volgende week"><IconRight /></button>
+        <button
+          type="button"
+          onClick={() => setPhotoOpen(true)}
+          className={`relative ml-1 inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-medium transition ${
+            hasPhoto
+              ? 'bg-accent-600 text-white hover:bg-accent-700'
+              : 'text-stone-600 ring-1 ring-stone-300 hover:bg-white dark:text-stone-300 dark:ring-stone-700 dark:hover:bg-stone-900'
+          }`}
+          aria-label={hasPhoto ? 'Foto van het planbord bekijken' : 'Foto van het planbord uploaden'}
+        >
+          <IconCamera width={17} height={17} /> Bord
+          {showSundayPrompt && <span className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-red-500 ring-2 ring-stone-50 dark:ring-stone-950" />}
+        </button>
       </div>
-      {weekStart !== thisWeek && (
-        <div className="-mt-2 text-center">
-          <button onClick={() => setWeekStart(thisWeek)} className="text-sm font-medium text-accent-700 dark:text-accent-400">Naar deze week</button>
+
+      <div className="flex flex-1 flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5 dark:bg-stone-900 dark:ring-white/10">
+        <div className="grid items-end gap-x-1 border-b border-stone-100 px-1.5 pt-1.5 pb-1 dark:border-stone-800" style={{ gridTemplateColumns: cols }}>
+          <span />
+          {s.residents.map((p) => (
+            <span key={p.id} className="truncate text-center text-[11px] font-semibold" style={{ color: p.color }} title={p.name}>{p.name}</span>
+          ))}
+          <span className="text-right text-[10px] font-medium tracking-wide text-stone-500 uppercase">eten</span>
         </div>
-      )}
+        {days.map((d) => <DayRow key={d} date={d} cols={cols} isToday={d === t} isPast={d < t} onOpenEvent={props.onOpenEvent} />)}
+      </div>
 
-      {showSundayPrompt && <PhotoCard weekStart={nextWeek} prompt />}
-      <PhotoCard weekStart={weekStart} />
-
-      <p className="px-1 text-xs text-stone-500">Tik op een naam om te wisselen: ja → nee → misschien → later.</p>
-
-      {days.map((d) => <DayCard key={d} date={d} isToday={d === t} isPast={d < t} onOpenEvent={props.onOpenEvent} />)}
+      <Sheet open={photoOpen} onClose={() => setPhotoOpen(false)} title={`Planbord week ${isoWeekNumber(weekStart)}`}>
+        <div className="space-y-3">
+          <PhotoCard weekStart={weekStart} />
+          {showSundayPrompt && <PhotoCard weekStart={nextWeek} prompt />}
+          <p className="text-center text-xs text-stone-500">Tik op een vakje in de week om te wisselen: ✓ ja → – nee → ? misschien → 🕒 later (bord bewaren). Tik op een dag voor gasten.</p>
+        </div>
+      </Sheet>
     </div>
   );
 }
@@ -111,7 +144,7 @@ function PhotoCard({ weekStart, prompt }: { weekStart: string; prompt?: boolean 
     <div className="relative overflow-hidden rounded-3xl bg-stone-200 shadow-sm ring-1 ring-black/5 dark:bg-stone-800">
       {url ? (
         <button type="button" onClick={() => setZoom(true)} className="block w-full" aria-label="Foto vergroten">
-          <img src={url} alt={`Planbord week ${isoWeekNumber(weekStart)}`} className="max-h-64 w-full object-cover" />
+          <img src={url} alt={`Planbord week ${isoWeekNumber(weekStart)}`} className="max-h-[60dvh] w-full object-contain" />
         </button>
       ) : (
         <div className="grid h-48 place-items-center"><Spinner /></div>
@@ -150,7 +183,7 @@ function Lightbox({ url, onClose }: { url: string; onClose(): void }) {
 
 // ─── Dag ────────────────────────────────────────────────────────────────────
 
-function DayCard(props: { date: string; isToday: boolean; isPast: boolean; onOpenEvent(e: CalEvent): void }) {
+function DayRow(props: { date: string; cols: string; isToday: boolean; isPast: boolean; onOpenEvent(e: CalEvent): void }) {
   const { date } = props;
   const s = useStore();
   const wd = weekdayIndex(date);
@@ -172,47 +205,52 @@ function DayCard(props: { date: string; isToday: boolean; isPast: boolean; onOpe
   const all = [...residentStatus.map((r) => r.status), ...guestEntries.map((g) => g.entry.status)];
   const eating = all.filter((x) => x === 'ja' || x === 'later').length;
   const maybe = all.filter((x) => x === 'misschien').length;
+  const hasExtras = guestEntries.length + uniqueSuggestions.length + dayEvents.length > 0;
 
   return (
     <section
-      className={`rounded-3xl bg-white p-4 shadow-sm ring-1 transition dark:bg-stone-900 ${
-        props.isToday ? 'ring-2 ring-accent-500' : 'ring-black/5 dark:ring-white/10'
-      } ${props.isPast ? 'opacity-70' : ''}`}
+      className={`grid flex-1 content-center items-center gap-x-1 border-b border-stone-100 px-1.5 py-0.5 last:border-b-0 dark:border-stone-800 ${
+        props.isToday ? 'bg-accent-50 dark:bg-accent-950/40' : ''
+      } ${props.isPast ? 'opacity-55' : ''}`}
+      style={{ gridTemplateColumns: props.cols }}
+      aria-label={`${weekdayName(date)} ${dayMonth(date)}`}
     >
-      <header className="mb-3 flex items-start justify-between gap-3">
-        <div>
-          <div className="flex items-center gap-2">
-            <h3 className="text-base font-semibold capitalize">{weekdayName(date)}</h3>
-            {props.isToday && <span className="rounded-full bg-accent-600 px-2 py-0.5 text-[11px] font-semibold text-white">Vandaag</span>}
-          </div>
-          <div className="text-sm text-stone-500">{dayMonth(date)}</div>
+      <button
+        type="button"
+        onClick={() => setAdding(true)}
+        className={`-ml-1 rounded-lg py-0.5 text-center leading-tight hover:bg-stone-100 dark:hover:bg-stone-800 ${props.isToday ? 'text-accent-700 dark:text-accent-400' : ''}`}
+        aria-label={`Gasten op ${weekdayName(date)}`}
+      >
+        <div className="text-[13px] font-semibold">{WEEKDAY_LETTERS[wd]}</div>
+        <div className="inline-flex items-center gap-px text-[11px] text-stone-500 tabular-nums">
+          {date.slice(8).replace(/^0/, '')}<IconPlus width={9} height={9} strokeWidth={3} className="text-stone-400" />
         </div>
-        <div className="text-right leading-none" aria-label={`${eating} eters${maybe ? `, ${maybe} misschien` : ''}`}>
-          <span className="text-3xl font-semibold tabular-nums">{eating}</span>
-          {maybe > 0 && <span className="ml-1 text-sm font-medium text-stone-500">+{maybe}?</span>}
-          <div className="mt-1 text-[11px] tracking-wide text-stone-500 uppercase">eters</div>
-        </div>
-      </header>
+      </button>
 
-      <div className="flex flex-wrap gap-1.5">
-        {residentStatus.map(({ person, status }) => (
-          <MealChip
-            key={person.id}
-            name={person.name}
-            color={person.color}
-            status={status}
-            onClick={() => void s.setMeal(date, person.id, NEXT[status])}
-          />
-        ))}
+      {residentStatus.map(({ person, status }) => (
+        <MealCell
+          key={person.id}
+          name={person.name}
+          color={person.color}
+          status={status}
+          onClick={() => void s.setMeal(date, person.id, NEXT[status])}
+        />
+      ))}
+
+      <div className="text-right leading-none" aria-label={`${eating} eters${maybe ? `, ${maybe} misschien` : ''}`}>
+        <span className="text-lg font-semibold tabular-nums">{eating}</span>
+        {maybe > 0 && <div className="mt-0.5 text-[10px] font-medium text-stone-500">+{maybe}?</div>}
+      </div>
+
+      {hasExtras && (
+        <div className="col-start-2 col-end-[-2] flex min-w-0 flex-wrap items-center gap-1 pt-0.5 pb-0.5">
         {guestEntries.map(({ person, entry }) => (
           <MealChip
             key={person.id}
             name={person.name}
             color={person.color}
             status={entry.status}
-            guest
             onClick={() => void s.setMeal(date, person.id, GUEST_NEXT[entry.status])}
-            onRemove={() => void s.removeMeal(date, person.id)}
           />
         ))}
         {uniqueSuggestions.map((name) => (
@@ -220,80 +258,103 @@ function DayCard(props: { date: string; isToday: boolean; isPast: boolean; onOpe
             key={name}
             type="button"
             onClick={() => void s.addGuest(date, name)}
-            className="inline-flex h-9 items-center gap-1 rounded-full border-2 border-dashed border-violet-300 px-3 text-sm font-medium text-violet-700 dark:border-violet-700 dark:text-violet-300"
+            className="inline-flex h-6 max-w-full min-w-0 items-center gap-0.5 rounded-full border-[1.5px] border-dashed border-violet-300 px-1.5 text-xs font-medium text-violet-700 dark:border-violet-700 dark:text-violet-300"
+            title={`${name} (logé) mee laten eten`}
           >
-            <IconPlus width={14} height={14} /> {name} <span className="font-normal opacity-70">(logé)</span>
+            <IconPlus width={11} height={11} className="shrink-0" /> <span className="truncate">{name}</span>
           </button>
         ))}
-        {!adding && (
+        {dayEvents.map((e) => (
           <button
+            key={e.id}
             type="button"
-            onClick={() => setAdding(true)}
-            className="inline-flex h-9 items-center gap-1 rounded-full px-3 text-sm font-medium text-stone-500 ring-1 ring-stone-200 hover:bg-stone-50 dark:ring-stone-700 dark:hover:bg-stone-800"
+            onClick={() => props.onOpenEvent(e)}
+            className="inline-flex h-6 max-w-full min-w-0 items-center gap-1 rounded-full pr-2 pl-1.5 text-xs font-medium text-white"
+            style={{ background: KIND_COLOR[e.kind] }}
+            aria-label={`${eventTitle(e, s.persons)} · ${eventWhen(e, date)}`}
+            title={`${eventTitle(e, s.persons)} · ${eventWhen(e, date)}`}
           >
-            <IconPlus width={14} height={14} /> gast
+            {e.kind === 'betty' ? <IconCar width={13} height={13} /> : e.kind === 'logeren' ? <IconBed width={13} height={13} /> : <IconStar width={13} height={13} />}
+            <span className="truncate">{eventTitle(e, s.persons)}</span>
           </button>
+        ))}
+        </div>
+      )}
+
+      <Sheet open={adding} onClose={() => setAdding(false)} title={`Gasten · ${weekdayName(date)} ${dayMonth(date)}`}>
+        {guestEntries.length > 0 && (
+          <div className="mb-4 flex flex-wrap gap-1.5">
+            {guestEntries.map(({ person, entry }) => (
+              <MealChip
+                key={person.id}
+                name={person.name}
+                color={person.color}
+                status={entry.status}
+                onClick={() => void s.setMeal(date, person.id, GUEST_NEXT[entry.status])}
+                onRemove={() => void s.removeMeal(date, person.id)}
+              />
+            ))}
+          </div>
         )}
-      </div>
-
-      {adding && (
-        <GuestAdder
-          exclude={guestNames}
-          onAdd={(name) => void s.addGuest(date, name)}
-          onClose={() => setAdding(false)}
-        />
-      )}
-
-      {dayEvents.length > 0 && (
-        <ul className="mt-3 space-y-1 border-t border-stone-100 pt-3 dark:border-stone-800">
-          {dayEvents.map((e) => (
-            <li key={e.id}>
-              <button
-                type="button"
-                onClick={() => props.onOpenEvent(e)}
-                className="flex w-full items-center gap-2.5 rounded-xl px-1 py-1 text-left text-sm hover:bg-stone-50 dark:hover:bg-stone-800"
-              >
-                <span className="grid size-7 shrink-0 place-items-center rounded-lg text-white" style={{ background: KIND_COLOR[e.kind] }}>
-                  {e.kind === 'betty' ? <IconCar width={15} height={15} /> : e.kind === 'logeren' ? <IconBed width={15} height={15} /> : <IconStar width={15} height={15} />}
-                </span>
-                <span className="min-w-0 flex-1 truncate font-medium">{eventTitle(e, s.persons)}</span>
-                <span className="shrink-0 text-stone-500 tabular-nums">{eventWhen(e, date)}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+        <GuestAdder exclude={guestNames} onAdd={(name) => void s.addGuest(date, name)} onClose={() => setAdding(false)} />
+      </Sheet>
     </section>
   );
 }
 
-function MealChip(props: { name: string; color: string; status: MealStatus; guest?: boolean; onClick(): void; onRemove?(): void }) {
+function MealCell(props: { name: string; color: string; status: MealStatus; onClick(): void }) {
+  const { color, status } = props;
+  const style: CSSProperties =
+    status === 'ja' ? { background: color, color: textOn(color), borderColor: color }
+    : status === 'later' ? { background: `${color}26`, color, borderColor: color }
+    : status === 'misschien' ? { color, borderColor: color }
+    : {};
+  return (
+    <button
+      type="button"
+      onClick={props.onClick}
+      className={`grid h-7 w-full select-none place-items-center rounded-lg border-2 text-sm font-semibold transition active:scale-90 ${
+        status === 'misschien' ? 'border-dashed' : ''
+      } ${status === 'nee' ? 'border-stone-200 text-stone-300 dark:border-stone-700 dark:text-stone-600' : ''}`}
+      style={style}
+      aria-label={`${props.name}: ${STATUS_LABEL[status]}`}
+      title={`${props.name}: ${STATUS_LABEL[status]}`}
+    >
+      {status === 'ja' ? <IconCheck width={16} height={16} strokeWidth={3} />
+        : status === 'later' ? <IconClock width={15} height={15} />
+        : status === 'misschien' ? '?'
+        : '–'}
+    </button>
+  );
+}
+
+function MealChip(props: { name: string; color: string; status: MealStatus; onClick(): void; onRemove?(): void }) {
   const { color, status } = props;
   let style: CSSProperties;
-  let cls = 'inline-flex h-9 select-none items-center gap-1 rounded-full text-sm font-medium transition active:scale-95';
+  let cls = 'inline-flex h-6 min-w-0 max-w-full select-none items-center gap-0.5 rounded-full text-xs font-medium transition active:scale-95';
   if (status === 'ja') {
     style = { background: color, color: textOn(color), borderColor: color };
-    cls += ' border-2';
+    cls += ' border-[1.5px]';
   } else if (status === 'later') {
     style = { background: `${color}26`, color, borderColor: color };
-    cls += ' border-2';
+    cls += ' border-[1.5px]';
   } else if (status === 'misschien') {
     style = { color, borderColor: color };
-    cls += ' border-2 border-dashed';
+    cls += ' border-[1.5px] border-dashed';
   } else {
     style = {};
-    cls += ' border-2 border-stone-200 text-stone-400 line-through dark:border-stone-700 dark:text-stone-500';
+    cls += ' border-[1.5px] border-stone-200 text-stone-400 line-through dark:border-stone-700 dark:text-stone-500';
   }
   return (
-    <span className={`${cls} ${props.onRemove ? 'pr-1 pl-3' : 'px-3'}`} style={style}>
-      <button type="button" onClick={props.onClick} className="inline-flex items-center gap-1" title={`${props.name}: ${STATUS_LABEL[status]}`}>
-        {status === 'later' && <IconClock width={14} height={14} />}
-        {props.name}
+    <span className={`${cls} ${props.onRemove ? 'pr-0.5 pl-2' : 'px-2'}`} style={style}>
+      <button type="button" onClick={props.onClick} className="inline-flex min-w-0 items-center gap-0.5" title={`${props.name}: ${STATUS_LABEL[status]}`}>
+        {status === 'later' && <IconClock width={12} height={12} />}
+        <span className="truncate">{props.name}</span>
         {status === 'misschien' && '?'}
       </button>
       {props.onRemove && (
-        <button type="button" onClick={props.onRemove} className="grid size-6 place-items-center rounded-full opacity-70 hover:opacity-100" aria-label={`${props.name} verwijderen`}>
-          <IconX width={13} height={13} />
+        <button type="button" onClick={props.onRemove} className="grid size-5 place-items-center rounded-full opacity-70 hover:opacity-100" aria-label={`${props.name} verwijderen`}>
+          <IconX width={11} height={11} />
         </button>
       )}
     </span>
@@ -316,7 +377,7 @@ function GuestAdder(props: { exclude: Set<string>; onAdd(name: string): void; on
   };
 
   return (
-    <div className="mt-3 rounded-2xl bg-stone-50 p-2 dark:bg-stone-800/60">
+    <div>
       <form onSubmit={submit} className="flex gap-2">
         <input
           autoFocus
