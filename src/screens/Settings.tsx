@@ -1,11 +1,11 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import { IconCalendar, IconCopy, IconLink, IconLogout, IconPlus, IconTrash, IconUserPlus } from '../components/Icons';
+import { IconCalendar, IconCopy, IconLogout, IconPlus, IconTrash, IconUserPlus } from '../components/Icons';
 import { Sheet } from '../components/ui';
 import { PERSON_COLORS, textOn } from '../lib/colors';
 import { WEEKDAY_LETTERS } from '../lib/dates';
 import { useStore } from '../lib/store';
 import { errorMessage, icsBaseUrl, supabase } from '../lib/supabase';
-import type { CalendarToken, MealStatus, Person } from '../lib/types';
+import type { AllowedEmail, CalendarToken, MealStatus, Person } from '../lib/types';
 
 const NEXT: Record<MealStatus, MealStatus> = { ja: 'nee', nee: 'misschien', misschien: 'later', later: 'ja' };
 const SHORT: Record<MealStatus, string> = { ja: '✓', nee: '✕', misschien: '?', later: '⏱' };
@@ -37,8 +37,9 @@ export function Settings(props: { open: boolean; onClose(): void }) {
       <Residents />
       <Patterns />
       <Guests />
-      {s.role === 'admin' && <Invite />}
+      {s.role === 'admin' && <Access />}
       <CalendarFeed />
+      <Password />
       {s.role === 'admin' && <HouseholdName />}
       <button onClick={() => void supabase.auth.signOut()} className="btn-secondary mb-4 w-full gap-2 py-3">
         <IconLogout width={18} height={18} /> Uitloggen
@@ -210,42 +211,121 @@ function Guests() {
   );
 }
 
-function Invite() {
+function Access() {
   const s = useStore();
-  const [code, setCode] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
-  const link = code ? `${location.origin}${location.pathname}#/join/${code}` : '';
+  const [list, setList] = useState<AllowedEmail[] | null>(null);
+  const [email, setEmail] = useState('');
+  const [personId, setPersonId] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [myEmail, setMyEmail] = useState<string | null>(null);
 
-  const create = async () => {
-    const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    const bytes = crypto.getRandomValues(new Uint8Array(6));
-    const c = Array.from(bytes, (b) => alphabet[b % alphabet.length]).join('');
-    const { error } = await supabase.from('invites').insert({ code: c, household_id: s.household.id });
+  const load = async () => {
+    const { data, error } = await supabase.from('allowed_emails').select('*').eq('household_id', s.household.id).order('created_at');
     if (error) return s.showToast(errorMessage(error));
-    setCode(c);
+    setList(data as AllowedEmail[]);
   };
 
-  const share = async () => {
-    if (navigator.share) {
-      try { await navigator.share({ title: s.household.name, text: `Doe mee in ${s.household.name}`, url: link }); return; } catch { /* geannuleerd */ }
-    }
-    await copy(link, () => setCopied(true));
+  useEffect(() => {
+    void load();
+    void supabase.auth.getUser().then(({ data }) => setMyEmail(data.user?.email?.toLowerCase() ?? null));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [s.household.id]);
+
+  const add = async (e: FormEvent) => {
+    e.preventDefault();
+    const mail = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) return s.showToast('Dat is geen geldig e-mailadres');
+    setBusy(true);
+    const { error } = await supabase.from('allowed_emails').insert({ email: mail, household_id: s.household.id, person_id: personId || null });
+    setBusy(false);
+    if (error) return s.showToast(/duplicate|unique/i.test(error.message) ? 'Dit adres staat al op de lijst' : errorMessage(error));
+    setEmail('');
+    setPersonId('');
+    void load();
+  };
+
+  const update = async (a: AllowedEmail, patch: Partial<AllowedEmail>) => {
+    const { error } = await supabase.from('allowed_emails').update(patch).eq('email', a.email);
+    if (error) return s.showToast(errorMessage(error));
+    void load();
+  };
+
+  const remove = async (a: AllowedEmail) => {
+    if (!window.confirm(`Toegang van ${a.email} intrekken?`)) return;
+    const { error } = await supabase.rpc('revoke_access', { p_email: a.email });
+    if (error) return s.showToast(errorMessage(error));
+    void load();
   };
 
   return (
-    <Section title="Uitnodigen" hint="Nieuwe huisgenoot? Stuur een link. Die is 14 dagen geldig.">
-      {!code ? (
-        <button onClick={() => void create()} className="btn-secondary w-full gap-2 py-3"><IconUserPlus width={18} height={18} /> Uitnodigingslink maken</button>
-      ) : (
-        <div className="rounded-2xl bg-accent-50 p-4 dark:bg-accent-950/40">
-          <div className="text-sm text-stone-600 dark:text-stone-400">Code</div>
-          <div className="text-2xl font-semibold tracking-[0.2em]">{code}</div>
-          <div className="mt-1 truncate text-xs text-stone-500">{link}</div>
-          <button onClick={() => void share()} className="btn-primary mt-3 w-full gap-2 py-2.5">
-            <IconLink width={18} height={18} /> {copied ? 'Gekopieerd!' : 'Link delen'}
-          </button>
+    <Section title="Toegang" hint="Alleen deze e-mailadressen kunnen een account maken. Ze kiezen zelf een wachtwoord en zijn meteen binnen.">
+      <div className="space-y-2">
+        {list?.map((a) => {
+          const isMe = a.email === myEmail;
+          return (
+            <div key={a.email} className="rounded-2xl bg-stone-50 p-3 dark:bg-stone-800/60">
+              <div className="flex items-center gap-2">
+                <span className="min-w-0 flex-1 truncate font-medium">{a.email}{isMe && <span className="ml-1 text-stone-500">(jij)</span>}</span>
+                {!isMe && (
+                  <button onClick={() => void remove(a)} className="btn-icon size-8 text-stone-400 hover:text-red-500" aria-label={`Toegang van ${a.email} intrekken`}>
+                    <IconTrash width={16} height={16} />
+                  </button>
+                )}
+              </div>
+              <div className="mt-2 flex gap-2">
+                <select value={a.person_id ?? ''} onChange={(e) => void update(a, { person_id: e.target.value || null })} className="input flex-1 py-1.5 text-sm">
+                  <option value="">Geen bewoner gekoppeld</option>
+                  {s.residents.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                </select>
+                <select value={a.role} disabled={isMe} onChange={(e) => void update(a, { role: e.target.value as AllowedEmail['role'] })} className="input w-36 py-1.5 text-sm">
+                  <option value="member">Lid</option>
+                  <option value="admin">Beheerder</option>
+                </select>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <form onSubmit={add} className="mt-3 space-y-2 rounded-2xl border border-dashed border-stone-300 p-3 dark:border-stone-700">
+        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="naam@voorbeeld.nl" className="input" autoComplete="off" />
+        <div className="flex gap-2">
+          <select value={personId} onChange={(e) => setPersonId(e.target.value)} className="input flex-1">
+            <option value="">Bewoner (optioneel)</option>
+            {s.residents.filter((p) => !p.user_id && !list?.some((a) => a.person_id === p.id)).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+          </select>
+          <button type="submit" disabled={busy || !email.trim()} className="btn-primary gap-1.5 px-4"><IconUserPlus width={18} height={18} /> Toevoegen</button>
         </div>
-      )}
+      </form>
+    </Section>
+  );
+}
+
+function Password() {
+  const s = useStore();
+  const [password, setPassword] = useState('');
+  const [repeat, setRepeat] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const save = async (e: FormEvent) => {
+    e.preventDefault();
+    if (password.length < 8) return s.showToast('Kies een wachtwoord van minstens 8 tekens');
+    if (password !== repeat) return s.showToast('De wachtwoorden zijn niet gelijk');
+    setBusy(true);
+    const { error } = await supabase.auth.updateUser({ password });
+    setBusy(false);
+    if (error) return s.showToast(errorMessage(error));
+    setPassword('');
+    setRepeat('');
+    s.showToast('Wachtwoord gewijzigd');
+  };
+
+  return (
+    <Section title="Wachtwoord">
+      <form onSubmit={save} className="space-y-2">
+        <input type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Nieuw wachtwoord (min. 8 tekens)" className="input" />
+        <input type="password" autoComplete="new-password" value={repeat} onChange={(e) => setRepeat(e.target.value)} placeholder="Herhaal nieuw wachtwoord" className="input" />
+        <button type="submit" disabled={busy || !password} className="btn-secondary w-full py-2.5">{busy ? 'Opslaan…' : 'Wachtwoord wijzigen'}</button>
+      </form>
     </Section>
   );
 }
