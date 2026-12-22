@@ -60,7 +60,7 @@ export function Sheet(props: { open: boolean; onClose(): void; title: string; ch
 
 export function Field(props: { label: string; children: ReactNode; hint?: string }) {
   return (
-    <label className="block">
+    <label className="block min-w-0">
       <span className="mb-1.5 block text-sm font-medium text-stone-600 dark:text-stone-400">{props.label}</span>
       {props.children}
       {props.hint && <span className="mt-1 block text-xs text-stone-500">{props.hint}</span>}

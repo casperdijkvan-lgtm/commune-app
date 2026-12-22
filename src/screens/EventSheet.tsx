@@ -161,18 +161,18 @@ export function EventSheet(props: { open: boolean; event: CalEvent | null; onClo
             </Field>
           </div>
         ) : (
-          <div className="grid grid-cols-[1fr_auto] gap-3">
+          <div className="grid grid-cols-[minmax(0,1fr)_7rem] gap-3">
             <Field label="Begin">
               <input type="date" value={f.startDate} onChange={(e) => setStartDate(e.target.value)} className="input" required />
             </Field>
             <Field label="&nbsp;">
-              <input type="time" value={f.startTime} onChange={(e) => set('startTime', e.target.value)} className="input w-32" required />
+              <input type="time" value={f.startTime} onChange={(e) => set('startTime', e.target.value)} className="input" required />
             </Field>
             <Field label="Einde">
               <input type="date" value={f.endDate} min={f.startDate} onChange={(e) => set('endDate', e.target.value)} className="input" required />
             </Field>
             <Field label="&nbsp;">
-              <input type="time" value={f.endTime} onChange={(e) => set('endTime', e.target.value)} className="input w-32" required />
+              <input type="time" value={f.endTime} onChange={(e) => set('endTime', e.target.value)} className="input" required />
             </Field>
           </div>
         )}

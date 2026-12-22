@@ -41,6 +41,11 @@
       placeholder:text-stone-400 focus:border-accent-500 focus:ring-2 focus:ring-accent-500/25
       dark:border-stone-700 dark:bg-stone-900;
   }
+  /* iOS geeft datum- en tijdvelden een eigen minimale breedte, waardoor ze over hun buurvak heen vallen */
+  .input:is([type="date"], [type="time"]) {
+    @apply block min-w-0 max-w-full appearance-none text-left;
+    min-height: 2.875rem;
+  }
   .btn-primary {
     @apply inline-flex items-center justify-center rounded-xl bg-accent-600 px-4 py-2 font-medium text-white transition
       hover:bg-accent-700 active:scale-[0.98] disabled:opacity-40 disabled:active:scale-100;
