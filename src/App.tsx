@@ -80,9 +80,9 @@ export default function App() {
 type Tab = 'week' | 'boodschappen' | 'klusjes' | 'agenda';
 const TABS: { id: Tab; label: string; icon: typeof IconWeek }[] = [
   { id: 'week', label: 'Week', icon: IconWeek },
+  { id: 'agenda', label: 'Agenda', icon: IconCalendar },
   { id: 'boodschappen', label: 'Boodschappen', icon: IconCart },
   { id: 'klusjes', label: 'Klusjes', icon: IconChores },
-  { id: 'agenda', label: 'Agenda', icon: IconCalendar },
 ];
 
 function tabFromHash(): Tab {
@@ -122,11 +122,7 @@ function Shell() {
             <h1 className="-mt-0.5 text-xl font-semibold tracking-tight">{title}</h1>
           </div>
           <button onClick={() => setSettingsOpen(true)} className="btn-icon" aria-label="Instellingen">
-            {s.me ? (
-              <span className="grid size-8 place-items-center rounded-full text-sm font-semibold text-white" style={{ background: s.me.color }}>
-                {s.me.name.slice(0, 1)}
-              </span>
-            ) : <IconSettings />}
+            <IconSettings width={24} height={24} />
           </button>
         </div>
       </header>
@@ -134,7 +130,7 @@ function Shell() {
       <main
         className={
           tab === 'week'
-            ? 'flex min-h-[calc(100dvh-3.75rem-1px-env(safe-area-inset-top))] flex-col px-3 pt-1.5 pb-[calc(4.75rem+env(safe-area-inset-bottom))]'
+            ? 'flex overflow-x-clip min-h-[calc(100dvh-3.75rem-1px-env(safe-area-inset-top))] flex-col px-3 pt-1.5 pb-[calc(4.75rem+env(safe-area-inset-bottom))]'
             : 'px-4 pt-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))]'
         }
       >

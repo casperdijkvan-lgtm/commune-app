@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { errorMessage, supabase } from './supabase';
 import { GUEST_COLOR, PERSON_COLORS } from './colors';
 import { resizeImage } from './image';
-import type { CalEvent, Chore, Household, ListItem, MealEntry, MealStatus, Person, Role, WeekPhoto } from './types';
+import type { CalEvent, Chore, Favorite, Household, ListItem, MealEntry, MealStatus, Person, Role, WeekPhoto } from './types';
 
 type Table = 'persons' | 'meal_entries' | 'week_photos' | 'shopping_items' | 'chores' | 'events';
 const TABLES: Table[] = ['persons', 'meal_entries', 'week_photos', 'shopping_items', 'chores', 'events'];
@@ -21,6 +21,8 @@ interface Store {
   me: Person | undefined;
   entries: Map<string, MealEntry>;
   shopping: ListItem[];
+  /** null = (nog) niet beschikbaar */
+  favorites: Favorite[] | null;
   chores: Chore[];
   events: CalEvent[];
   photos: Map<string, WeekPhoto>;
@@ -35,6 +37,8 @@ interface Store {
   toggleShopping(item: ListItem): Promise<void>;
   deleteShopping(id: string): Promise<void>;
   clearShoppingDone(): Promise<void>;
+  addFavorite(text: string): Promise<void>;
+  deleteFavorite(id: string): Promise<void>;
   addChore(text: string): Promise<void>;
   toggleChore(item: Chore): Promise<void>;
   deleteChore(id: string): Promise<void>;
@@ -58,6 +62,7 @@ export function useStore(): Store {
   return s;
 }
 
+const byText = (a: Favorite, b: Favorite) => a.text.localeCompare(b.text, 'nl');
 const byPosition = (a: Chore, b: Chore) => a.position - b.position || a.created_at.localeCompare(b.created_at);
 
 export function HouseholdProvider(props: { household: Household; role: Role; userId: string; children: ReactNode }) {
@@ -68,6 +73,7 @@ export function HouseholdProvider(props: { household: Household; role: Role; use
   const [persons, setPersons] = useState<Person[]>([]);
   const [entries, setEntries] = useState<Map<string, MealEntry>>(new Map());
   const [shopping, setShopping] = useState<ListItem[]>([]);
+  const [favorites, setFavorites] = useState<Favorite[] | null>(null);
   const [chores, setChores] = useState<Chore[]>([]);
   const [events, setEvents] = useState<CalEvent[]>([]);
   const [photos, setPhotos] = useState<Map<string, WeekPhoto>>(new Map());
@@ -149,6 +155,27 @@ export function HouseholdProvider(props: { household: Household; role: Role; use
       void supabase.removeChannel(channel);
     };
   }, [hid, loaders, reloadAll]);
+
+  // Vaste boodschappen los van de rest: ontbreekt de tabel nog, dan blijft de rest van de app (en realtime) werken.
+  const loadFavorites = useCallback(async () => {
+    const { data, error } = await supabase.from('shopping_favorites').select('*').eq('household_id', hid);
+    if (error) { console.error(error); return; }
+    setFavorites((data as Favorite[]).sort(byText));
+  }, [hid]);
+
+  useEffect(() => {
+    void loadFavorites();
+    const channel = supabase
+      .channel(`favorites-${hid}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'shopping_favorites' }, () => void loadFavorites())
+      .subscribe();
+    const onVisible = () => { if (document.visibilityState === 'visible') void loadFavorites(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      void supabase.removeChannel(channel);
+    };
+  }, [hid, loadFavorites]);
 
   const ensureRange = useCallback((from: string, to: string) => {
     const r = rangeRef.current;
@@ -242,6 +269,21 @@ export function HouseholdProvider(props: { household: Household; role: Role; use
     const { error } = await supabase.from('shopping_items').delete().eq('household_id', hid).eq('done', true);
     if (error) { report(error); void loaders.shopping_items(); }
   }, [hid, loaders, report]);
+
+  const addFavorite = useCallback(async (text: string) => {
+    const clean = text.trim();
+    if (!clean) return;
+    if (favorites?.some((f) => f.text.toLowerCase() === clean.toLowerCase())) return showToast(`${clean} staat er al bij`);
+    const { data, error } = await supabase.from('shopping_favorites').insert({ household_id: hid, text: clean }).select().single();
+    if (error) return report(error);
+    setFavorites((prev) => (prev?.some((f) => f.id === data.id) ? prev : [...(prev ?? []), data as Favorite].sort(byText)));
+  }, [favorites, hid, report, showToast]);
+
+  const deleteFavorite = useCallback(async (id: string) => {
+    setFavorites((prev) => prev && prev.filter((f) => f.id !== id));
+    const { error } = await supabase.from('shopping_favorites').delete().eq('id', id);
+    if (error) { report(error); void loadFavorites(); }
+  }, [loadFavorites, report]);
 
   // ─── Klusjes ──────────────────────────────────────────────────────────────
   const addChore = useCallback(async (text: string) => {
@@ -379,9 +421,9 @@ export function HouseholdProvider(props: { household: Household; role: Role; use
   }, [hid, report]);
 
   const value: Store = {
-    household, role, userId, persons, residents, guests, me, entries, shopping, chores, events, photos,
+    household, role, userId, persons, residents, guests, me, entries, shopping, favorites, chores, events, photos,
     toast, showToast, ensureRange, statusFor, setMeal, removeMeal, addGuest,
-    addShopping, toggleShopping, deleteShopping, clearShoppingDone,
+    addShopping, toggleShopping, deleteShopping, clearShoppingDone, addFavorite, deleteFavorite,
     addChore, toggleChore, deleteChore, clearChoresDone, reorderChores,
     saveEvent, deleteEvent, uploadPhoto, deletePhoto, photoUrl, updatePerson, addResident, renameHousehold,
   };

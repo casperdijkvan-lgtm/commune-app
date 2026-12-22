@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react';
-import { IconBed, IconCamera, IconCar, IconCheck, IconExpand, IconLeft, IconPlus, IconRight, IconStar, IconX, IconClock } from '../components/Icons';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type TouchEvent } from 'react';
+import { IconBed, IconCamera, IconCar, IconCheck, IconExpand, IconLeft, IconPlus, IconRight, IconStar, IconUserPlus, IconX, IconClock } from '../components/Icons';
 import { Sheet, Spinner } from '../components/ui';
 import { textOn } from '../lib/colors';
 import { addDays, dayMonth, isoWeekNumber, startOfWeek, today, weekDays, weekdayIndex, weekdayName, weekLabel, WEEKDAY_LETTERS } from '../lib/dates';
@@ -26,15 +26,45 @@ export function Week(props: { onOpenEvent(e: CalEvent): void }) {
 
   const [photoOpen, setPhotoOpen] = useState(false);
   const hasPhoto = s.photos.has(weekStart);
-  const cols = `2.25rem repeat(${s.residents.length}, minmax(0, 1fr)) 1.75rem`;
+  const cols = `1.625rem repeat(${s.residents.length}, minmax(0, 1fr)) 1.875rem 1.625rem`;
+
+  // Vegen: naar links = volgende week, naar rechts = vorige week
+  const [direction, setDirection] = useState<'next' | 'prev' | null>(null);
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const shiftWeek = (n: 1 | -1) => {
+    setDirection(n === 1 ? 'next' : 'prev');
+    setWeekStart((w) => addDays(w, 7 * n));
+  };
+  const onTouchStart = (e: TouchEvent) => {
+    const p = e.touches[0];
+    const inDialog = (e.target as Element).closest('[role="dialog"]');
+    // De schermranden zijn van iOS zelf (terug/vooruit)
+    const atEdge = p.clientX < 20 || p.clientX > window.innerWidth - 20;
+    touch.current = e.touches.length > 1 || inDialog || atEdge ? null : { x: p.clientX, y: p.clientY };
+  };
+  const onTouchEnd = (e: TouchEvent) => {
+    const start = touch.current;
+    touch.current = null;
+    if (!start) return;
+    const dx = e.changedTouches[0].clientX - start.x;
+    const dy = e.changedTouches[0].clientY - start.y;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    e.preventDefault(); // geen tik op het vakje onder je vinger
+    shiftWeek(dx < 0 ? 1 : -1);
+  };
 
   return (
-    <div className="flex flex-1 flex-col gap-1">
+    <div
+      className="flex flex-1 touch-pan-y touch-pinch-zoom flex-col gap-3"
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}
+      onTouchCancel={() => { touch.current = null; }}
+    >
       <div className="flex items-center gap-1">
-        <button className="btn-icon size-9" onClick={() => setWeekStart(addDays(weekStart, -7))} aria-label="Vorige week"><IconLeft /></button>
+        <button className="btn-icon size-9" onClick={() => shiftWeek(-1)} aria-label="Vorige week"><IconLeft /></button>
         <button
           type="button"
-          onClick={() => setWeekStart(thisWeek)}
+          onClick={() => { setDirection(weekStart > thisWeek ? 'prev' : 'next'); setWeekStart(thisWeek); }}
           disabled={weekStart === thisWeek}
           className="min-w-0 flex-1 text-center leading-tight"
           aria-label={weekStart === thisWeek ? undefined : 'Naar deze week'}
@@ -45,7 +75,7 @@ export function Week(props: { onOpenEvent(e: CalEvent): void }) {
             {weekStart !== thisWeek && <span className="font-medium text-accent-700 dark:text-accent-400"> · naar nu</span>}
           </div>
         </button>
-        <button className="btn-icon size-9" onClick={() => setWeekStart(addDays(weekStart, 7))} aria-label="Volgende week"><IconRight /></button>
+        <button className="btn-icon size-9" onClick={() => shiftWeek(1)} aria-label="Volgende week"><IconRight /></button>
         <button
           type="button"
           onClick={() => setPhotoOpen(true)}
@@ -61,13 +91,19 @@ export function Week(props: { onOpenEvent(e: CalEvent): void }) {
         </button>
       </div>
 
-      <div className="flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5 dark:bg-stone-900 dark:ring-white/10">
+      <div
+        key={weekStart}
+        className={`flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5 motion-reduce:animate-none dark:bg-stone-900 dark:ring-white/10 ${
+          direction === 'next' ? 'animate-week-next' : direction === 'prev' ? 'animate-week-prev' : ''
+        }`}
+      >
         <div className="grid items-end gap-x-1 border-b border-stone-100 px-1.5 pt-1.5 pb-1 dark:border-stone-800" style={{ gridTemplateColumns: cols }}>
           <span />
           {s.residents.map((p) => (
-            <span key={p.id} className="truncate text-center text-[11px] font-semibold" style={{ color: p.color }} title={p.name}>{p.name}</span>
+            <span key={p.id} className="truncate text-center text-[10.5px] font-semibold tracking-tight" style={{ color: p.color }} title={p.name}>{p.name}</span>
           ))}
-          <span className="text-right text-[10px] font-medium tracking-wide text-stone-500 uppercase">eten</span>
+          <span className="text-center text-[11px] font-semibold text-accent-700 dark:text-accent-400">Gast</span>
+          <span className="text-right text-[11px] font-medium text-stone-500">Eten</span>
         </div>
         {days.map((d) => <DayRow key={d} date={d} cols={cols} isToday={d === t} isPast={d < t} onOpenEvent={props.onOpenEvent} />)}
       </div>
@@ -76,7 +112,7 @@ export function Week(props: { onOpenEvent(e: CalEvent): void }) {
         <div className="space-y-3">
           <PhotoCard weekStart={weekStart} />
           {showSundayPrompt && <PhotoCard weekStart={nextWeek} prompt />}
-          <p className="text-center text-xs text-stone-500">Tik op een vakje in de week om te wisselen: ✓ ja → – nee → ? misschien → 🕒 later (bord bewaren). Tik op een dag voor gasten.</p>
+          <p className="text-center text-xs text-stone-500">Tik op een vakje in de week om te wisselen: ✓ ja → – nee → ? misschien → 🕒 later (bord bewaren). Met het paarse knopje achter een dag voeg je gasten toe.</p>
         </div>
       </Sheet>
     </div>
@@ -208,6 +244,7 @@ function DayRow(props: { date: string; cols: string; isToday: boolean; isPast: b
   const hasExtras = guestEntries.length + uniqueSuggestions.length + dayEvents.length > 0;
 
   return (
+    <>
     <section
       className={`grid items-center gap-x-1 border-b border-stone-100 px-1.5 py-1 last:border-b-0 dark:border-stone-800 ${
         props.isToday ? 'bg-accent-50 dark:bg-accent-950/40' : ''
@@ -215,17 +252,10 @@ function DayRow(props: { date: string; cols: string; isToday: boolean; isPast: b
       style={{ gridTemplateColumns: props.cols }}
       aria-label={`${weekdayName(date)} ${dayMonth(date)}`}
     >
-      <button
-        type="button"
-        onClick={() => setAdding(true)}
-        className={`-ml-1 rounded-lg py-0.5 text-center leading-tight hover:bg-stone-100 dark:hover:bg-stone-800 ${props.isToday ? 'text-accent-700 dark:text-accent-400' : ''}`}
-        aria-label={`Gasten op ${weekdayName(date)}`}
-      >
+      <div className={`text-center leading-tight ${props.isToday ? 'text-accent-700 dark:text-accent-400' : ''}`}>
         <div className="text-[13px] font-semibold">{WEEKDAY_LETTERS[wd]}</div>
-        <div className="inline-flex items-center gap-px text-[11px] text-stone-500 tabular-nums">
-          {date.slice(8).replace(/^0/, '')}<IconPlus width={9} height={9} strokeWidth={3} className="text-stone-400" />
-        </div>
-      </button>
+        <div className="text-[11px] text-stone-500 tabular-nums">{date.slice(8).replace(/^0/, '')}</div>
+      </div>
 
       {residentStatus.map(({ person, status }) => (
         <MealCell
@@ -236,6 +266,16 @@ function DayRow(props: { date: string; cols: string; isToday: boolean; isPast: b
           onClick={() => void s.setMeal(date, person.id, NEXT[status])}
         />
       ))}
+
+      <button
+        type="button"
+        onClick={() => setAdding(true)}
+        className="grid h-7 w-full place-items-center rounded-lg bg-accent-100 text-accent-700 transition active:scale-90 hover:bg-accent-200 dark:bg-accent-900/60 dark:text-accent-200"
+        aria-label={`Gast toevoegen op ${weekdayName(date)}`}
+        title="Gast toevoegen"
+      >
+        <IconUserPlus width={17} height={17} />
+      </button>
 
       <div className="text-right leading-none" aria-label={`${eating} eters${maybe ? `, ${maybe} misschien` : ''}`}>
         <span className="text-lg font-semibold tabular-nums">{eating}</span>
@@ -280,8 +320,10 @@ function DayRow(props: { date: string; cols: string; isToday: boolean; isPast: b
         ))}
         </div>
       )}
+    </section>
 
-      <Sheet open={adding} onClose={() => setAdding(false)} title={`Gasten · ${weekdayName(date)} ${dayMonth(date)}`}>
+    {/* buiten de rij: een voorbije dag is doorschijnend en het venster zou dat erven */}
+      <Sheet open={adding} onClose={() => setAdding(false)} title={`Extra eters · ${weekdayName(date)} ${dayMonth(date)}`}>
         {guestEntries.length > 0 && (
           <div className="mb-4 flex flex-wrap gap-1.5">
             {guestEntries.map(({ person, entry }) => (
@@ -296,9 +338,9 @@ function DayRow(props: { date: string; cols: string; isToday: boolean; isPast: b
             ))}
           </div>
         )}
-        <GuestAdder exclude={guestNames} onAdd={(name) => void s.addGuest(date, name)} onClose={() => setAdding(false)} />
+        <GuestAdder exclude={guestNames} onAdd={(name) => void s.addGuest(date, name)} />
       </Sheet>
-    </section>
+    </>
   );
 }
 
@@ -361,7 +403,7 @@ function MealChip(props: { name: string; color: string; status: MealStatus; onCl
   );
 }
 
-function GuestAdder(props: { exclude: Set<string>; onAdd(name: string): void; onClose(): void }) {
+function GuestAdder(props: { exclude: Set<string>; onAdd(name: string): void }) {
   const s = useStore();
   const [name, setName] = useState('');
   const q = name.trim().toLowerCase();
@@ -387,21 +429,23 @@ function GuestAdder(props: { exclude: Set<string>; onAdd(name: string): void; on
           className="input min-w-0 flex-1"
           enterKeyHint="done"
         />
-        <button type="submit" className="btn-primary px-3" disabled={!name.trim()} aria-label="Gast toevoegen"><IconPlus /></button>
-        <button type="button" onClick={props.onClose} className="btn-icon" aria-label="Sluiten"><IconX /></button>
+        <button type="submit" className="btn-primary shrink-0" disabled={!name.trim()}>Toevoegen</button>
       </form>
       {suggestions.length > 0 && (
-        <div className="mt-2 flex flex-wrap gap-1.5">
+        <div className="mt-4">
+        <p className="mb-2 text-sm font-medium text-stone-600 dark:text-stone-400">Eerdere gasten</p>
+        <div className="flex flex-wrap gap-2">
           {suggestions.map((g) => (
             <button
               key={g.id}
               type="button"
               onClick={() => props.onAdd(g.name)}
-              className="h-8 rounded-full bg-white px-3 text-sm ring-1 ring-stone-200 hover:ring-accent-400 dark:bg-stone-900 dark:ring-stone-700"
+              className="inline-flex h-9 items-center gap-1 rounded-full bg-white px-3 text-sm ring-1 ring-stone-200 hover:ring-accent-400 dark:bg-stone-900 dark:ring-stone-700"
             >
-              {g.name}
+              <IconPlus width={13} height={13} /> {g.name}
             </button>
           ))}
+        </div>
         </div>
       )}
     </div>

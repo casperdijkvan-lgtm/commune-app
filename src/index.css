@@ -15,6 +15,12 @@
   --color-accent-950: #1d1849;
   --animate-up: up 220ms cubic-bezier(0.2, 0.9, 0.3, 1);
   --animate-fade: fade 180ms ease-out;
+  --animate-from-right: from-right 240ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  --animate-week-next: week-next 200ms ease-out;
+  --animate-week-prev: week-prev 200ms ease-out;
+  @keyframes from-right { from { transform: translateX(100%); } to { transform: none; } }
+  @keyframes week-next { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes week-prev { from { transform: translateX(-40px); opacity: 0; } to { transform: none; opacity: 1; } }
   @keyframes up { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
   @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 }

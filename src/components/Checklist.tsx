@@ -71,7 +71,7 @@ export function Checklist<T extends ListItem>(props: {
             onChange={(e) => setText(e.target.value)}
             placeholder={props.placeholder}
             enterKeyHint="done"
-            className="min-w-0 flex-1 bg-transparent px-3 py-2 text-[15px] outline-none placeholder:text-stone-400"
+            className="min-w-0 flex-1 bg-transparent px-3 py-2 text-base outline-none placeholder:text-stone-400"
           />
           <button type="submit" disabled={!text.trim()} className="btn-primary size-10 p-0" aria-label="Toevoegen">
             <IconPlus />

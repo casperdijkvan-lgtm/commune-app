@@ -273,11 +273,11 @@ function Access() {
                 )}
               </div>
               <div className="mt-2 flex gap-2">
-                <select value={a.person_id ?? ''} onChange={(e) => void update(a, { person_id: e.target.value || null })} className="input flex-1 py-1.5 text-sm">
+                <select value={a.person_id ?? ''} onChange={(e) => void update(a, { person_id: e.target.value || null })} className="input min-w-0 flex-1 py-1.5">
                   <option value="">Geen bewoner gekoppeld</option>
                   {s.residents.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                 </select>
-                <select value={a.role} disabled={isMe} onChange={(e) => void update(a, { role: e.target.value as AllowedEmail['role'] })} className="input w-36 py-1.5 text-sm">
+                <select value={a.role} disabled={isMe} onChange={(e) => void update(a, { role: e.target.value as AllowedEmail['role'] })} className="input w-36 py-1.5">
                   <option value="member">Lid</option>
                   <option value="admin">Beheerder</option>
                 </select>

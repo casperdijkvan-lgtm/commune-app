@@ -45,6 +45,13 @@ export interface ListItem {
   created_at: string;
 }
 
+export interface Favorite {
+  id: string;
+  household_id: string;
+  text: string;
+  created_at: string;
+}
+
 export interface Chore extends ListItem {
   position: number;
 }

@@ -24,7 +24,7 @@ Hieronder het volledige stappenplan, voor als je het opnieuw moet doen.
 ## 1. Supabase-project
 
 1. Ga naar https://supabase.com/dashboard → **New project**. Naam `commune-app`, regio **West EU (Frankfurt)** of **Amsterdam**, kies een databasewachtwoord.
-2. **SQL Editor** → **New query** → plak de volledige inhoud van `supabase/migrations/20261221000000_init.sql` → **Run**. Doe daarna hetzelfde met `20261221010000_allowlist.sql`.
+2. **SQL Editor** → **New query** → plak de volledige inhoud van `supabase/migrations/20261221000000_init.sql` → **Run**. Doe daarna hetzelfde met `20261221010000_allowlist.sql` en `20261222000000_shopping_favorites.sql`.
 3. **Authentication → Sign In / Providers → Email**: zet **Confirm email** uit, zodat er bij aanmelden geen mail wordt gestuurd.
 4. **Project Settings → API**: noteer de **Project URL** en de **anon public** key.
 
