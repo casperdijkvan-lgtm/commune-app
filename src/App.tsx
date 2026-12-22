@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { IconCalendar, IconCamera, IconCart, IconChores, IconMeals, IconSettings } from './components/Icons';
+import { InstallHint } from './components/InstallHint';
 import { Spinner, Toast } from './components/ui';
 import { HouseholdProvider, useStore } from './lib/store';
 import { isConfigured, supabase } from './lib/supabase';
@@ -178,6 +179,7 @@ function Shell() {
 
       <Settings open={settingsOpen} onClose={() => setSettingsOpen(false)} />
       <EventSheet open={eventSheet.open} event={eventSheet.event} onClose={() => setEventSheet({ open: false, event: null })} />
+      <InstallHint />
       <Toast message={s.toast} />
     </div>
   );
