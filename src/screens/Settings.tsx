@@ -84,7 +84,7 @@ function Residents() {
   };
 
   return (
-    <Section title="Bewoners" hint="De vaste mee-eters. Een account is niet nodig.">
+    <Section title="Bewoners" hint={s.role === 'admin' ? 'De vaste mee-eters. Een account is niet nodig.' : 'De vaste mee-eters. Alleen een beheerder kan bewoners toevoegen.'}>
       <div className="space-y-2">
         {s.residents.map((p, i) => (
           <div key={p.id} className="rounded-2xl bg-stone-50 p-2 dark:bg-stone-800/60">
@@ -136,10 +136,12 @@ function Residents() {
           </div>
         ))}
       </div>
+      {s.role === 'admin' && (
       <form onSubmit={add} className="mt-2 flex gap-2">
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nieuwe bewoner" className="input flex-1" />
         <button type="submit" disabled={!name.trim()} className="btn-primary px-3" aria-label="Bewoner toevoegen"><IconPlus /></button>
       </form>
+      )}
     </Section>
   );
 }
