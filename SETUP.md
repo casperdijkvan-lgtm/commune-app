@@ -89,4 +89,4 @@ De app staat dan op https://casperdijkvan-lgtm.github.io/commune-app/
 2. Kies wie jij bent.
 3. **Instellingen → Toegang**: voeg de e-mailadressen van je huisgenoten toe en koppel ze aan hun naam. Zij kiezen bij **Account maken** zelf een wachtwoord.
 4. Op de iPhone: Safari → Deel → **Zet op beginscherm**.
-5. **Instellingen → Agenda op iPhone en Mac** → *Abonneren in Agenda*.
+5. **Instellingen → Agenda op iPhone** → *Abonneren in Agenda*.

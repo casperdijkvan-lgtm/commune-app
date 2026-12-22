@@ -281,7 +281,7 @@ function CalendarFeed() {
   const webcal = https.replace(/^https?:/, 'webcal:');
 
   return (
-    <Section title="Agenda op iPhone en Mac" hint="Abonneer je op de gedeelde agenda (Betty, logés, afspraken). Wijzigen doe je hier in de app.">
+    <Section title="Agenda op iPhone" hint="Abonneer je op de gedeelde agenda (Betty, logés, afspraken). Wijzigen doe je hier in de app.">
       {token === undefined ? null : !token ? (
         <button onClick={() => void create()} className="btn-secondary w-full gap-2 py-3"><IconCalendar width={18} height={18} /> Persoonlijke agendalink maken</button>
       ) : (
@@ -293,7 +293,17 @@ function CalendarFeed() {
             </button>
             <button onClick={() => void revoke()} className="btn-secondary px-4 py-2.5 text-red-600 dark:text-red-400">Intrekken</button>
           </div>
-          <p className="text-xs text-stone-500">Op de Mac: Agenda → Archief → Nieuw agenda-abonnement, en plak de link. De link is geheim: deel hem niet.</p>
+          <div className="rounded-2xl bg-stone-50 px-4 py-3 text-sm text-stone-600 dark:bg-stone-800/60 dark:text-stone-300">
+            <p>Tik op <b>Abonneren in Agenda</b> en bevestig. Werkt dat niet, doe het dan zo:</p>
+            <ol className="mt-2 list-decimal space-y-1 pl-5">
+              <li>Tik hierboven op <b>Link kopiëren</b>.</li>
+              <li>Open de app <b>Agenda</b> en tik op de knop <b>Agenda’s</b>.</li>
+              <li>Tik op <b>Nieuwe agenda</b> en dan op <b>Voeg agenda met abonnement toe</b>.</li>
+              <li>Plak de link en tik op <b>Zoek</b> (op oudere iPhones <b>Abonneer</b>).</li>
+              <li>Kies een naam en kleur en rond af met <b>Gereed</b> of <b>Voeg toe</b>.</li>
+            </ol>
+          </div>
+          <p className="text-xs text-stone-500">De link is geheim: deel hem niet.</p>
         </div>
       )}
     </Section>
