@@ -1,8 +1,34 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { IconX } from './Icons';
+
+/**
+ * Het deel van het scherm boven het toetsenbord. iOS maakt de pagina niet kleiner als het
+ * toetsenbord opent, dus een venster onderaan zou er anders achter verdwijnen.
+ */
+function useVisibleArea(active: boolean): CSSProperties | undefined {
+  const [area, setArea] = useState<CSSProperties>();
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!active || !vv) return;
+    const update = () => {
+      // bij handmatig inzoomen is het zichtbare deel ook kleiner; dan niets verschuiven
+      setArea(vv.scale > 1.01 ? undefined : { top: vv.offsetTop, height: vv.height, bottom: 'auto' });
+    };
+    update();
+    vv.addEventListener('resize', update);
+    vv.addEventListener('scroll', update);
+    return () => {
+      vv.removeEventListener('resize', update);
+      vv.removeEventListener('scroll', update);
+      setArea(undefined);
+    };
+  }, [active]);
+  return area;
+}
 
 export function Sheet(props: { open: boolean; onClose(): void; title: string; children: ReactNode; full?: boolean }) {
   const { open, onClose } = props;
+  const area = useVisibleArea(open);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -13,11 +39,11 @@ export function Sheet(props: { open: boolean; onClose(): void; title: string; ch
   }, [open, onClose]);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label={props.title}>
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] animate-fade" onClick={onClose} />
+    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" style={area} role="dialog" aria-modal="true" aria-label={props.title}>
+      <div className="fixed inset-0 bg-black/40 backdrop-blur-[2px] animate-fade" onClick={onClose} />
       <div
         className={`relative flex w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl animate-up sm:rounded-3xl dark:bg-stone-900 ${
-          props.full ? 'h-[94dvh] sm:h-[88dvh]' : 'max-h-[92dvh]'
+          props.full ? 'h-[94%] sm:h-[88%]' : 'max-h-[92%]'
         }`}
       >
         <div className="flex items-center justify-between gap-3 border-b border-stone-100 px-5 pt-4 pb-3 dark:border-stone-800">

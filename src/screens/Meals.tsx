@@ -92,13 +92,13 @@ function DayRow(props: { date: string; cols: string; isToday: boolean; isPast: b
     <section
       className={`grid items-center gap-x-1 border-b border-stone-100 px-1.5 py-1 last:border-b-0 dark:border-stone-800 ${
         props.isToday ? 'bg-accent-50 dark:bg-accent-950/40' : ''
-      } ${props.isPast ? 'opacity-55' : ''}`}
+      } ${props.isPast ? 'bg-stone-200/70 dark:bg-black/50 [&>*]:opacity-50 [&>*]:grayscale' : ''}`}
       style={{ gridTemplateColumns: props.cols }}
-      aria-label={`${weekdayName(date)} ${dayMonth(date)}`}
+      aria-label={`${weekdayName(date)} ${dayMonth(date)}${props.isPast ? ' (geweest)' : props.isToday ? ' (vandaag)' : ''}`}
     >
-      <div className={`text-center leading-tight ${props.isToday ? 'text-accent-700 dark:text-accent-400' : ''}`}>
+      <div className={`rounded-lg text-center leading-tight ${props.isToday ? 'bg-accent-600 text-white' : props.isPast ? 'line-through' : ''}`}>
         <div className="text-[13px] font-semibold">{WEEKDAY_LETTERS[wd]}</div>
-        <div className="text-[11px] text-stone-500 tabular-nums">{date.slice(8).replace(/^0/, '')}</div>
+        <div className={`text-[11px] tabular-nums ${props.isToday ? '' : 'text-stone-500'}`}>{date.slice(8).replace(/^0/, '')}</div>
       </div>
 
       {residentStatus.map(({ person, status }) => (
