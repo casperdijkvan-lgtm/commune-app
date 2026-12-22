@@ -278,8 +278,8 @@ function DayRow(props: { date: string; cols: string; isToday: boolean; isPast: b
       </button>
 
       <div className="text-right leading-none" aria-label={`${eating} eters${maybe ? `, ${maybe} misschien` : ''}`}>
-        <span className="text-lg font-semibold tabular-nums">{eating}</span>
-        {maybe > 0 && <div className="mt-0.5 text-[10px] font-medium text-stone-500">+{maybe}?</div>}
+        <div className="text-lg leading-none font-semibold tabular-nums">{eating}</div>
+        {maybe > 0 && <div className="mt-px text-[10px] leading-none font-medium text-stone-500">+{maybe}?</div>}
       </div>
 
       {hasExtras && (
