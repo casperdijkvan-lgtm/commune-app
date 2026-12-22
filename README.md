@@ -12,7 +12,7 @@ Webapp voor ons huis: weekagenda met een foto van het fysieke planbord, mee-eten
 - **Klusjes**: lijst die je met ⠿ in volgorde sleept.
 - **Agenda**: Betty-reserveringen (met waarschuwing bij dubbele boeking), logeren, algemene afspraken.
 - **Instellingen**: toegang (lijst met e-mailadressen, gekoppeld aan bewoners), bewoners en kleuren, persoonlijke agendalink (.ics) voor iPhone/Mac, wachtwoord wijzigen.
-- **Inloggen**: e-mail + wachtwoord. Alleen adressen op de toegangslijst kunnen een account maken; geen inloglinks per mail.
+- **Inloggen**: e-mail + wachtwoord. De beheerder voegt een adres toe en geeft een tijdelijk wachtwoord door; geen inloglinks per mail.
 - Live bijgewerkt (Supabase Realtime), Nederlands, licht/donker volgens je telefoon, te installeren op het beginscherm.
 
 ## Techniek

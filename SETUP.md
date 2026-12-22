@@ -87,6 +87,6 @@ De app staat dan op https://casperdijkvan-lgtm.github.io/commune-app/
 
 1. Open de app, kies **Account maken** met je e-mailadres en een wachtwoord, en maak het huishouden aan (Casper, Robin, Senne, Martijn en Julie staan al klaar). Alleen de allereerste gebruiker kan dit zonder op de lijst te staan.
 2. Kies wie jij bent.
-3. **Instellingen → Toegang**: voeg de e-mailadressen van je huisgenoten toe en koppel ze aan hun naam. Zij kiezen bij **Account maken** zelf een wachtwoord.
+3. **Instellingen → Toegang**: voeg de e-mailadressen van je huisgenoten toe en koppel ze aan hun naam. Je krijgt per adres een tijdelijk wachtwoord om door te geven; zij wijzigen het bij **Instellingen → Wachtwoord**.
 4. Op de iPhone: Safari → Deel → **Zet op beginscherm**.
 5. **Instellingen → Agenda op iPhone** → *Abonneren in Agenda*.

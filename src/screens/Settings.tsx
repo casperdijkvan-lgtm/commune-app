@@ -3,8 +3,18 @@ import { IconCalendar, IconCopy, IconLogout, IconPlus, IconTrash, IconUserPlus }
 import { Section, Sheet } from '../components/ui';
 import { PERSON_COLORS, textOn } from '../lib/colors';
 import { useStore } from '../lib/store';
-import { errorMessage, icsBaseUrl, supabase } from '../lib/supabase';
+import { createAccountFor, errorMessage, icsBaseUrl, supabase, temporaryPassword } from '../lib/supabase';
 import type { AllowedEmail, CalendarToken, Person } from '../lib/types';
+
+function accountError(e: unknown): string {
+  const msg = errorMessage(e);
+  if (/already registered|already exists/i.test(msg)) {
+    return 'Er bestaat nog een oud account met dit adres. Verwijder dat eerst in Supabase (Authentication → Users) en tik daarna op Account maken.';
+  }
+  if (/confirm email is on/i.test(msg)) return 'Het account wacht op bevestiging. Zet in Supabase "Confirm email" uit.';
+  if (/rate limit|too many/i.test(msg)) return 'Te veel pogingen. Probeer het over een paar minuten opnieuw.';
+  return `Account maken is niet gelukt: ${msg}`;
+}
 
 async function copy(text: string, done: () => void) {
   try {
@@ -141,11 +151,20 @@ function Access() {
   const [personId, setPersonId] = useState('');
   const [busy, setBusy] = useState(false);
   const [myEmail, setMyEmail] = useState<string | null>(null);
+  /** adressen met een account; null = nog niet geladen */
+  const [accounts, setAccounts] = useState<Set<string> | null>(null);
+  const [created, setCreated] = useState<{ email: string; password: string } | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
 
   const load = async () => {
-    const { data, error } = await supabase.from('allowed_emails').select('*').eq('household_id', s.household.id).order('created_at');
+    const [{ data, error }, members] = await Promise.all([
+      supabase.from('allowed_emails').select('*').eq('household_id', s.household.id).order('created_at'),
+      supabase.from('members').select('email').eq('household_id', s.household.id),
+    ]);
     if (error) return s.showToast(errorMessage(error));
     setList(data as AllowedEmail[]);
+    if (!members.error) setAccounts(new Set((members.data as { email: string | null }[]).flatMap((m) => (m.email ? [m.email] : []))));
   };
 
   useEffect(() => {
@@ -153,6 +172,26 @@ function Access() {
     void supabase.auth.getUser().then(({ data }) => setMyEmail(data.user?.email?.toLowerCase() ?? null));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s.household.id]);
+
+  const createAccount = async (mail: string) => {
+    const password = temporaryPassword();
+    setBusy(true);
+    setFailed(null);
+    setCreated(null);
+    setCopied(false);
+    try {
+      await createAccountFor(mail, password);
+      setCreated({ email: mail, password });
+    } catch (err) {
+      setFailed(accountError(err));
+    }
+    setBusy(false);
+    void load();
+  };
+
+  const message = created
+    ? `Je kunt nu in onze Commune-app: ${location.origin}${location.pathname}\nE-mail: ${created.email}\nTijdelijk wachtwoord: ${created.password}\nKies na het inloggen een eigen wachtwoord bij Instellingen → Wachtwoord.`
+    : '';
 
   const add = async (e: FormEvent) => {
     e.preventDefault();
@@ -164,7 +203,7 @@ function Access() {
     if (error) return s.showToast(/duplicate|unique/i.test(error.message) ? 'Dit adres staat al op de lijst' : errorMessage(error));
     setEmail('');
     setPersonId('');
-    void load();
+    await createAccount(mail);
   };
 
   const update = async (a: AllowedEmail, patch: Partial<AllowedEmail>) => {
@@ -177,11 +216,12 @@ function Access() {
     if (!window.confirm(`Toegang van ${a.email} intrekken?`)) return;
     const { error } = await supabase.rpc('revoke_access', { p_email: a.email });
     if (error) return s.showToast(errorMessage(error));
+    if (created?.email === a.email) setCreated(null);
     void load();
   };
 
   return (
-    <Section title="Toegang" hint="Alleen deze e-mailadressen kunnen een account maken. Ze kiezen zelf een wachtwoord en zijn meteen binnen.">
+    <Section title="Toegang" hint="Voeg een e-mailadres toe en je krijgt een tijdelijk wachtwoord om door te geven. Daarmee kan je huisgenoot meteen inloggen.">
       <div className="space-y-2">
         {list?.map((a) => {
           const isMe = a.email === myEmail;
@@ -205,6 +245,12 @@ function Access() {
                   <option value="admin">Beheerder</option>
                 </select>
               </div>
+              {accounts && !accounts.has(a.email) && (
+                <div className="mt-2 flex items-center justify-between gap-2">
+                  <span className="text-sm text-stone-500">Nog geen account</span>
+                  <button type="button" disabled={busy} onClick={() => void createAccount(a.email)} className="btn-secondary px-3 py-1.5 text-sm">Account maken</button>
+                </div>
+              )}
             </div>
           );
         })}
@@ -219,6 +265,19 @@ function Access() {
           <button type="submit" disabled={busy || !email.trim()} className="btn-primary gap-1.5 px-4"><IconUserPlus width={18} height={18} /> Toevoegen</button>
         </div>
       </form>
+      {failed && <p role="alert" className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950/50 dark:text-red-300">{failed}</p>}
+      {created && (
+        <div role="status" className="mt-3 rounded-2xl bg-accent-50 p-4 dark:bg-accent-950/50">
+          <p className="font-medium">Account gemaakt</p>
+          <p className="mt-0.5 truncate text-sm text-stone-600 dark:text-stone-300">{created.email}</p>
+          <p className="mt-3 text-xs text-stone-500">Tijdelijk wachtwoord</p>
+          <p className="font-mono text-xl font-semibold tracking-wide select-all">{created.password}</p>
+          <button type="button" onClick={() => void copy(message, () => setCopied(true))} className="btn-primary mt-3 w-full gap-2 py-2.5">
+            <IconCopy width={16} height={16} /> {copied ? 'Gekopieerd!' : 'Bericht kopiëren'}
+          </button>
+          <p className="mt-2 text-xs text-stone-500">Je ziet dit wachtwoord alleen nu. Kopieer het bericht en stuur het door.</p>
+        </div>
+      )}
     </Section>
   );
 }
