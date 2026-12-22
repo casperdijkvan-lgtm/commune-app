@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { IconBed, IconCalendar, IconCar, IconPlus, IconStar } from '../components/Icons';
 import { Empty } from '../components/ui';
 import { addDays, dayLong, today } from '../lib/dates';
-import { eventStartDate, eventTitle, eventWhen, isUpcoming, KIND_COLOR, KIND_LABEL, sortEvents } from '../lib/events';
+import { eventEndDate, eventStartDate, eventTitle, eventWhen, isUpcoming, KIND_COLOR, KIND_LABEL, sortEvents } from '../lib/events';
 import { useStore } from '../lib/store';
 import type { CalEvent, EventKind } from '../lib/types';
 
@@ -47,7 +47,7 @@ export function Agenda(props: { onOpenEvent(e: CalEvent): void; onNew(): void })
   const label = (d: string) => (d === t ? 'Vandaag' : d === addDays(t, 1) ? 'Morgen' : dayLong(d));
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
         {filters.map((f) => (
           <button
@@ -74,25 +74,32 @@ export function Agenda(props: { onOpenEvent(e: CalEvent): void; onNew(): void })
 
       {groups.map(([date, evs]) => (
         <section key={date}>
-          <h3 className="mb-2 px-1 text-sm font-semibold text-stone-500 first-letter:uppercase">{label(date)}</h3>
-          <div className="space-y-2">
-            {evs.map((e) => (
-              <button
-                key={e.id}
-                onClick={() => props.onOpenEvent(e)}
-                className="flex w-full items-center gap-3 rounded-2xl bg-white p-3 text-left shadow-sm ring-1 ring-black/5 transition hover:ring-black/10 dark:bg-stone-900 dark:ring-white/10"
-              >
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl text-white" style={{ background: KIND_COLOR[e.kind] }}>
-                  <KindIcon kind={e.kind} size={18} />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-medium">{eventTitle(e, s.persons)}</span>
-                  <span className="block truncate text-sm text-stone-500">
-                    {KIND_LABEL[e.kind]} · {eventWhen(e)}{e.note ? ` · ${e.note}` : ''}
+          <h3 className="mb-1 px-1 text-xs font-semibold text-stone-500 first-letter:uppercase">{label(date)}</h3>
+          <div className="divide-y divide-stone-100 overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5 dark:divide-stone-800 dark:bg-stone-900 dark:ring-white/10">
+            {evs.map((e) => {
+              const multiDay = eventStartDate(e) !== eventEndDate(e);
+              // Begin en einde met datum én tijd is te lang voor naast de titel
+              const longWhen = multiDay && !e.all_day;
+              const when = eventWhen(e, multiDay ? undefined : date);
+              const sub = [longWhen ? when : null, e.note].filter(Boolean).join(' · ');
+              return (
+                <button
+                  key={e.id}
+                  onClick={() => props.onOpenEvent(e)}
+                  className="flex min-h-10 w-full items-center gap-2.5 px-2.5 py-1.5 text-left transition hover:bg-stone-50 active:bg-stone-100 dark:hover:bg-stone-800/60 dark:active:bg-stone-800"
+                >
+                  <span className="grid size-7 shrink-0 place-items-center rounded-full text-white" style={{ background: KIND_COLOR[e.kind] }}>
+                    <KindIcon kind={e.kind} size={15} />
+                    <span className="sr-only">{KIND_LABEL[e.kind]}</span>
                   </span>
-                </span>
-              </button>
-            ))}
+                  <span className="min-w-0 flex-1 leading-tight">
+                    <span className="block truncate text-[15px] font-medium">{eventTitle(e, s.persons)}</span>
+                    {sub && <span className="block truncate text-xs text-stone-500">{sub}</span>}
+                  </span>
+                  {!longWhen && <span className="shrink-0 text-[13px] text-stone-500 tabular-nums">{when}</span>}
+                </button>
+              );
+            })}
           </div>
         </section>
       ))}
