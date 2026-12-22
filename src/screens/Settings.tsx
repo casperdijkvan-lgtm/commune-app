@@ -1,24 +1,10 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { IconCalendar, IconCopy, IconLogout, IconPlus, IconTrash, IconUserPlus } from '../components/Icons';
-import { Sheet } from '../components/ui';
+import { Section, Sheet } from '../components/ui';
 import { PERSON_COLORS, textOn } from '../lib/colors';
-import { WEEKDAY_LETTERS } from '../lib/dates';
 import { useStore } from '../lib/store';
 import { errorMessage, icsBaseUrl, supabase } from '../lib/supabase';
-import type { AllowedEmail, CalendarToken, MealStatus, Person } from '../lib/types';
-
-const NEXT: Record<MealStatus, MealStatus> = { ja: 'nee', nee: 'misschien', misschien: 'later', later: 'ja' };
-const SHORT: Record<MealStatus, string> = { ja: '✓', nee: '✕', misschien: '?', later: '⏱' };
-
-function Section(props: { title: string; children: ReactNode; hint?: string }) {
-  return (
-    <section className="mb-7">
-      <h3 className="mb-1 text-xs font-semibold tracking-wide text-stone-500 uppercase">{props.title}</h3>
-      {props.hint && <p className="mb-3 text-sm text-stone-500">{props.hint}</p>}
-      <div className={props.hint ? '' : 'mt-2'}>{props.children}</div>
-    </section>
-  );
-}
+import type { AllowedEmail, CalendarToken, Person } from '../lib/types';
 
 async function copy(text: string, done: () => void) {
   try {
@@ -35,8 +21,6 @@ export function Settings(props: { open: boolean; onClose(): void }) {
     <Sheet open={props.open} onClose={props.onClose} title="Instellingen" full>
       <WhoAmI />
       <Residents />
-      <Patterns />
-      <Guests />
       {s.role === 'admin' && <Access />}
       <CalendarFeed />
       <Password />
@@ -146,67 +130,6 @@ function Residents() {
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nieuwe bewoner" className="input flex-1" />
         <button type="submit" disabled={!name.trim()} className="btn-primary px-3" aria-label="Bewoner toevoegen"><IconPlus /></button>
       </form>
-    </Section>
-  );
-}
-
-function Patterns() {
-  const s = useStore();
-  return (
-    <Section title="Vast weekpatroon" hint="Standaard mee-eten per weekdag. Per datum pas je het aan in de week. Tik om te wisselen.">
-      <div className="overflow-x-auto rounded-2xl bg-stone-50 p-3 dark:bg-stone-800/60">
-        <table className="w-full border-separate border-spacing-1 text-center text-sm">
-          <thead>
-            <tr>
-              <th />
-              {WEEKDAY_LETTERS.map((d) => <th key={d} className="font-medium text-stone-500">{d}</th>)}
-            </tr>
-          </thead>
-          <tbody>
-            {s.residents.map((p) => (
-              <tr key={p.id}>
-                <td className="pr-2 text-left font-medium whitespace-nowrap">{p.name}</td>
-                {WEEKDAY_LETTERS.map((_, i) => {
-                  const st: MealStatus = p.pattern?.[i] ?? 'ja';
-                  return (
-                    <td key={i}>
-                      <button
-                        onClick={() => {
-                          const pattern = [...(p.pattern ?? Array(7).fill('ja'))] as MealStatus[];
-                          pattern[i] = NEXT[st];
-                          void s.updatePerson(p.id, { pattern });
-                        }}
-                        className={`size-9 rounded-xl text-sm font-semibold transition ${st === 'nee' ? 'bg-stone-200 text-stone-400 dark:bg-stone-700' : ''}`}
-                        style={st === 'nee' ? undefined : st === 'ja' ? { background: p.color, color: textOn(p.color) } : { border: `2px dashed ${p.color}`, color: p.color }}
-                        aria-label={`${p.name} ${WEEKDAY_LETTERS[i]}: ${st}`}
-                      >
-                        {SHORT[st]}
-                      </button>
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </Section>
-  );
-}
-
-function Guests() {
-  const s = useStore();
-  if (!s.guests.length) return null;
-  return (
-    <Section title="Onthouden gasten" hint="Namen die eerder hebben meegegeten. Ze verschijnen als suggestie.">
-      <div className="flex flex-wrap gap-2">
-        {s.guests.map((g) => (
-          <span key={g.id} className="inline-flex h-9 items-center gap-1 rounded-full bg-stone-100 pr-1 pl-3 text-sm dark:bg-stone-800">
-            {g.name}
-            <button onClick={() => void s.updatePerson(g.id, { archived: true })} className="grid size-7 place-items-center rounded-full text-stone-400 hover:text-red-500" aria-label={`${g.name} vergeten`}>×</button>
-          </span>
-        ))}
-      </div>
     </Section>
   );
 }

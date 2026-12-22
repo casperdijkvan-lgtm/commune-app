@@ -1,18 +1,19 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { IconCalendar, IconCart, IconChores, IconSettings, IconWeek } from './components/Icons';
+import { IconCalendar, IconCamera, IconCart, IconChores, IconMeals, IconSettings } from './components/Icons';
 import { Spinner, Toast } from './components/ui';
 import { HouseholdProvider, useStore } from './lib/store';
 import { isConfigured, supabase } from './lib/supabase';
 import type { CalEvent, Household, Person, Role } from './lib/types';
 import { Agenda } from './screens/Agenda';
 import { Auth, NewPassword } from './screens/Auth';
+import { Board, needsNextWeekPhoto } from './screens/Board';
 import { Chores } from './screens/Chores';
 import { EventSheet } from './screens/EventSheet';
+import { Meals } from './screens/Meals';
 import { Onboarding, PickMe } from './screens/Onboarding';
 import { Settings } from './screens/Settings';
 import { Shopping } from './screens/Shopping';
-import { Week } from './screens/Week';
 
 type Membership = { household: Household; role: Role } | null;
 
@@ -77,17 +78,18 @@ export default function App() {
   );
 }
 
-type Tab = 'week' | 'boodschappen' | 'klusjes' | 'agenda';
-const TABS: { id: Tab; label: string; icon: typeof IconWeek }[] = [
-  { id: 'week', label: 'Week', icon: IconWeek },
+type Tab = 'eten' | 'agenda' | 'boodschappen' | 'klusjes' | 'bord';
+const TABS: { id: Tab; label: string; icon: typeof IconMeals }[] = [
+  { id: 'eten', label: 'Eten', icon: IconMeals },
   { id: 'agenda', label: 'Agenda', icon: IconCalendar },
   { id: 'boodschappen', label: 'Boodschappen', icon: IconCart },
   { id: 'klusjes', label: 'Klusjes', icon: IconChores },
+  { id: 'bord', label: 'Bord', icon: IconCamera },
 ];
 
 function tabFromHash(): Tab {
   const t = location.hash.replace(/^#\//, '') as Tab;
-  return TABS.some((x) => x.id === t) ? t : 'week';
+  return TABS.some((x) => x.id === t) ? t : 'eten';
 }
 
 function Shell() {
@@ -111,6 +113,7 @@ function Shell() {
 
   const openEvent = (e: CalEvent | null) => setEventSheet({ open: true, event: e });
   const openCount = s.shopping.filter((i) => !i.done).length;
+  const photoDue = needsNextWeekPhoto(s.photos);
   const title = TABS.find((t) => t.id === tab)!.label;
 
   return (
@@ -129,19 +132,20 @@ function Shell() {
 
       <main
         className={
-          tab === 'week'
+          tab === 'eten' || tab === 'bord'
             ? 'flex overflow-x-clip min-h-[calc(100dvh-3.75rem-1px-env(safe-area-inset-top))] flex-col px-3 pt-1.5 pb-[calc(4.75rem+env(safe-area-inset-bottom))]'
             : 'px-4 pt-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))]'
         }
       >
-        {tab === 'week' && <Week onOpenEvent={openEvent} />}
+        {tab === 'eten' && <Meals />}
         {tab === 'boodschappen' && <Shopping />}
         {tab === 'klusjes' && <Chores />}
         {tab === 'agenda' && <Agenda onOpenEvent={openEvent} onNew={() => openEvent(null)} />}
+        {tab === 'bord' && <Board />}
       </main>
 
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-stone-200/70 bg-white/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl dark:border-stone-800/70 dark:bg-stone-900/90">
-        <div className="mx-auto grid max-w-2xl grid-cols-4">
+        <div className="mx-auto grid max-w-2xl grid-cols-5">
           {TABS.map((t) => {
             const active = t.id === tab;
             const Icon = t.icon;
@@ -149,7 +153,7 @@ function Shell() {
               <button
                 key={t.id}
                 onClick={() => go(t.id)}
-                className={`relative flex flex-col items-center gap-0.5 pt-2.5 pb-2 text-[11px] font-medium transition ${
+                className={`relative flex flex-col items-center gap-0.5 pt-2.5 pb-2 text-[10.5px] font-medium tracking-tight transition ${
                   active ? 'text-accent-700 dark:text-accent-400' : 'text-stone-500'
                 }`}
                 aria-current={active ? 'page' : undefined}
@@ -158,6 +162,9 @@ function Shell() {
                   <Icon width={22} height={22} strokeWidth={active ? 2.2 : 1.8} />
                 </span>
                 {t.label}
+                {t.id === 'bord' && photoDue && (
+                  <span className="absolute top-2 left-1/2 ml-3 size-2.5 rounded-full bg-red-500" aria-label="Foto voor volgende week ontbreekt" />
+                )}
                 {t.id === 'boodschappen' && openCount > 0 && (
                   <span className="absolute top-1.5 left-1/2 ml-3 min-w-5 rounded-full bg-accent-600 px-1.5 text-[10px] leading-5 font-semibold text-white">
                     {openCount}

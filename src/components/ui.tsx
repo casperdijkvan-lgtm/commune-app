@@ -87,3 +87,13 @@ export function Empty(props: { icon: ReactNode; title: string; text?: string }) 
 export function Spinner() {
   return <div className="size-6 animate-spin rounded-full border-2 border-stone-300 border-t-accent-600" />;
 }
+
+export function Section(props: { title: string; children: ReactNode; hint?: string }) {
+  return (
+    <section className="mb-7">
+      <h3 className="mb-1 text-xs font-semibold tracking-wide text-stone-500 uppercase">{props.title}</h3>
+      {props.hint && <p className="mb-3 text-sm text-stone-500">{props.hint}</p>}
+      <div className={props.hint ? '' : 'mt-2'}>{props.children}</div>
+    </section>
+  );
+}
