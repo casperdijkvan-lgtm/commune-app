@@ -25,7 +25,7 @@ export function Meals() {
 
   useEffect(() => { ensureRange(weekStart, addDays(weekStart, 6)); }, [weekStart, ensureRange]);
 
-  const cols = `1.625rem repeat(${s.residents.length}, minmax(0, 1fr)) 1.875rem 1.625rem`;
+  const cols = `1.875rem repeat(${s.residents.length}, minmax(0, 1fr)) 1.875rem 1.625rem`;
 
   return (
     <>
@@ -96,9 +96,9 @@ function DayRow(props: { date: string; cols: string; isToday: boolean; isPast: b
       style={{ gridTemplateColumns: props.cols }}
       aria-label={`${weekdayName(date)} ${dayMonth(date)}${props.isPast ? ' (geweest)' : props.isToday ? ' (vandaag)' : ''}`}
     >
-      <div className={`rounded-lg text-center leading-tight ${props.isToday ? 'bg-accent-600 text-white' : props.isPast ? 'line-through' : ''}`}>
-        <div className="text-[13px] font-semibold">{WEEKDAY_LETTERS[wd]}</div>
-        <div className={`text-[11px] tabular-nums ${props.isToday ? '' : 'text-stone-500'}`}>{date.slice(8).replace(/^0/, '')}</div>
+      <div className={`rounded-lg py-[3px] text-center ${props.isToday ? 'bg-accent-600 text-white ring-1 ring-accent-600' : props.isPast ? 'line-through' : ''}`}>
+        <div className="text-[13px] leading-none font-semibold">{WEEKDAY_LETTERS[wd]}</div>
+        <div className={`text-[11px] leading-none tabular-nums ${props.isToday ? '' : 'text-stone-500'}`}>{date.slice(8).replace(/^0/, '')}</div>
       </div>
 
       {residentStatus.map(({ person, status }) => (
