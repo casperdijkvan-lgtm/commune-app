@@ -7,7 +7,7 @@ Webapp voor ons huis: weekagenda met een foto van het fysieke planbord, mee-eten
 ## Wat zit erin
 
 - **Eten**: per dag wie er mee-eet (ja / nee / misschien / later), het aantal eters, gasten (namen worden onthouden), logé-voorstellen en het vaste weekpatroon.
-- **Bord**: per week een foto van het fysieke planbord, met de foto's van andere weken eronder; op zondag een herinnering om de foto voor volgende week te uploaden.
+- **Bord**: foto's van het fysieke planbord onder elkaar, één per week met de nieuwste bovenaan; tik om te openen en in te zoomen. Op zondag een herinnering om de foto voor volgende week te uploaden.
 - **Boodschappen**: simpele gedeelde lijst; afvinken zakt naar beneden, "Wis afgevinkt" ruimt op.
 - **Klusjes**: lijst die je met ⠿ in volgorde sleept.
 - **Agenda**: Betty-reserveringen (met waarschuwing bij dubbele boeking), logeren, algemene afspraken.
