@@ -80,11 +80,11 @@ export default function App() {
 
 type Tab = 'eten' | 'agenda' | 'boodschappen' | 'klusjes' | 'bord';
 const TABS: { id: Tab; label: string; icon: typeof IconMeals }[] = [
+  { id: 'bord', label: 'Bord', icon: IconCamera },
   { id: 'eten', label: 'Eten', icon: IconMeals },
   { id: 'agenda', label: 'Agenda', icon: IconCalendar },
   { id: 'boodschappen', label: 'Boodschappen', icon: IconCart },
   { id: 'klusjes', label: 'Klusjes', icon: IconChores },
-  { id: 'bord', label: 'Bord', icon: IconCamera },
 ];
 
 function tabFromHash(): Tab {
