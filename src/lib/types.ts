@@ -42,6 +42,8 @@ export interface ListItem {
   text: string;
   done: boolean;
   done_at: string | null;
+  /** account dat het toevoegde; null als dat account niet meer bestaat */
+  created_by: string | null;
   created_at: string;
 }
 

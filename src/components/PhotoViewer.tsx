@@ -6,7 +6,7 @@ interface View { scale: number; x: number; y: number }
 interface Point { x: number; y: number }
 const FIT: View = { scale: 1, x: 0, y: 0 };
 
-/** Foto schermvullend: knijpen of dubbeltikken om te zoomen, slepen om te verschuiven. */
+/** Foto schermvullend: knijpen of dubbeltikken om te zoomen, slepen om te verschuiven, omlaag vegen om te sluiten. */
 export function PhotoViewer({ url, title, onClose }: { url: string; title: string; onClose(): void }) {
   const box = useRef<HTMLDivElement>(null);
   const img = useRef<HTMLImageElement>(null);
@@ -14,6 +14,9 @@ export function PhotoViewer({ url, title, onClose }: { url: string; title: strin
   const lastTap = useRef<(Point & { at: number }) | null>(null);
   const moved = useRef(false);
   const [view, setView] = useState<View>(FIT);
+  /** Begin van een veeg met één vinger op een niet-ingezoomde foto */
+  const swipe = useRef<(Point & { at: number }) | null>(null);
+  const [pull, setPull] = useState(0);
   const [touching, setTouching] = useState(false);
 
   useEffect(() => {
@@ -47,8 +50,14 @@ export function PhotoViewer({ url, title, onClose }: { url: string; title: strin
 
   const onDown = (e: PointerEvent) => {
     e.currentTarget.setPointerCapture(e.pointerId);
-    if (pointers.current.size === 0) moved.current = false;
-    else moved.current = true; // tweede vinger: geen tik
+    if (pointers.current.size === 0) {
+      moved.current = false;
+      swipe.current = view.scale === 1 ? { x: e.clientX, y: e.clientY, at: e.timeStamp } : null;
+    } else {
+      moved.current = true; // tweede vinger: geen tik en geen veeg
+      swipe.current = null;
+      setPull(0);
+    }
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     setTouching(true);
   };
@@ -65,6 +74,8 @@ export function PhotoViewer({ url, title, onClose }: { url: string; title: strin
       const mid = (p: Point) => fromCenter({ x: (p.x + other.x) / 2, y: (p.y + other.y) / 2 });
       const dist = (p: Point) => Math.max(1, Math.hypot(p.x - other.x, p.y - other.y));
       setView((v) => zoom(v, dist(now) / dist(before), mid(before), mid(now)));
+    } else if (swipe.current) {
+      setPull(Math.max(0, now.y - swipe.current.y));
     } else {
       setView((v) => clamp({ ...v, x: v.x + now.x - before.x, y: v.y + now.y - before.y }));
     }
@@ -73,6 +84,14 @@ export function PhotoViewer({ url, title, onClose }: { url: string; title: strin
   const onEnd = (e: PointerEvent) => {
     if (!pointers.current.delete(e.pointerId) || pointers.current.size > 0) return;
     setTouching(false);
+    const start = swipe.current;
+    swipe.current = null;
+    setPull(0);
+    if (start && moved.current && e.type === 'pointerup') {
+      const dy = e.clientY - start.y;
+      const fast = dy > 40 && dy / Math.max(1, e.timeStamp - start.at) > 0.5;
+      if ((dy > 120 || fast) && dy > Math.abs(e.clientX - start.x)) { onClose(); return; }
+    }
     if (moved.current || e.type === 'pointercancel') { lastTap.current = null; return; }
     const tap = { x: e.clientX, y: e.clientY, at: e.timeStamp };
     const prev = lastTap.current;
@@ -92,7 +111,7 @@ export function PhotoViewer({ url, title, onClose }: { url: string; title: strin
   };
 
   return (
-    <div className="fixed inset-0 z-[70] flex animate-fade flex-col bg-black" role="dialog" aria-modal="true" aria-label={title}>
+    <div className="fixed inset-0 z-[70] flex animate-fade flex-col" style={{ backgroundColor: `rgb(0 0 0 / ${Math.max(0.4, 1 - pull / 500)})` }} role="dialog" aria-modal="true" aria-label={title}>
       <div className="z-10 flex items-center justify-between p-3 pt-[max(0.75rem,env(safe-area-inset-top))] pl-5 text-white">
         <span className="font-medium">{title}</span>
         <button type="button" onClick={onClose} className="grid size-11 place-items-center rounded-full bg-white/15" aria-label="Sluiten"><IconX /></button>
@@ -112,10 +131,10 @@ export function PhotoViewer({ url, title, onClose }: { url: string; title: strin
           alt={title}
           draggable={false}
           className="max-h-full min-h-0 max-w-full min-w-0 object-contain [-webkit-touch-callout:none]"
-          style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})`, transition: touching ? 'none' : 'transform 180ms ease-out' }}
+          style={{ transform: `translate(${view.x}px, ${view.y + pull}px) scale(${view.scale})`, transition: touching ? 'none' : 'transform 180ms ease-out' }}
         />
       </div>
-      <p className="z-10 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-center text-xs text-white/60">Knijp of dubbeltik om te zoomen</p>
+      <p className="z-10 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-center text-xs text-white/60">Knijp of dubbeltik om te zoomen, veeg omlaag om te sluiten</p>
     </div>
   );
 }

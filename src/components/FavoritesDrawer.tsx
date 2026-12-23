@@ -34,7 +34,7 @@ export function FavoritesDrawer() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed top-1/2 right-0 z-20 grid h-14 w-8 -translate-y-1/2 place-items-center rounded-l-2xl bg-accent-600 text-white shadow-lg transition hover:bg-accent-700"
+        className="kb-hide fixed top-1/2 right-0 z-20 grid h-14 w-8 -translate-y-1/2 place-items-center rounded-l-2xl bg-accent-600 text-white shadow-lg transition hover:bg-accent-700"
         aria-label="Vaste boodschappen openen"
         title="Vaste boodschappen"
       >

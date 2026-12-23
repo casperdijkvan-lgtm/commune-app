@@ -21,6 +21,7 @@ export function Shopping() {
           emptyText="Zet hier wat er op is. Iedereen ziet het meteen."
           onAdd={s.addShopping}
           onToggle={s.toggleShopping}
+          onEdit={(i, text) => void s.editShopping(i.id, text)}
           onDelete={s.deleteShopping}
           onClearDone={s.clearShoppingDone}
         />

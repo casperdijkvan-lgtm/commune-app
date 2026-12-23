@@ -60,3 +60,8 @@
       dark:hover:bg-stone-800 dark:hover:text-stone-200;
   }
 }
+
+/* Toetsenbord open (zie lib/keyboard.ts): navigatie weg, invoerveld er direct boven.
+   Buiten de lagen, zodat dit wint van de Tailwind-klassen op het element. */
+html[data-keyboard] :is(.kb-hide, .kb-dock:not(:focus-within)) { display: none; }
+html[data-keyboard] .kb-dock:focus-within { top: var(--visible-bottom); bottom: auto; transform: translateY(-100%); }

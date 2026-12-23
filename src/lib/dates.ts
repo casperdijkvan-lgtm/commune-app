@@ -52,6 +52,18 @@ export const dayShort = (s: string) => fmtDayShort.format(parseISODate(s));
 export const dayMonth = (s: string) => fmtDayMonth.format(parseISODate(s));
 export const dayLong = (s: string) => fmtLong.format(parseISODate(s));
 export const timeOf = (iso: string) => fmtTime.format(new Date(iso));
+
+/** Moment in het verleden, bijv. 'vandaag om 14:05' of 'di 9 dec om 08:30' (met jaartal als het niet dit jaar was) */
+export function momentLabel(iso: string): string {
+  const day = isoToLocalDate(iso);
+  const now = today();
+  const label = day === now ? 'vandaag'
+    : day === addDays(now, -1) ? 'gisteren'
+    : day.slice(0, 4) === now.slice(0, 4) ? dayShort(day)
+    : `${dayShort(day)} ${day.slice(0, 4)}`;
+  return `${label} om ${timeOf(iso)}`;
+}
+
 export const WEEKDAY_LETTERS = ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'];
 
 export function weekLabel(weekStart: string): string {

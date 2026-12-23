@@ -1,7 +1,8 @@
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type FormEvent, type ReactNode, type TouchEvent } from 'react';
 import { IconCheck, IconPlus, IconX } from './Icons';
 import { SortableList } from './SortableList';
 import { Empty } from './ui';
+import { focusInPlace } from '../lib/keyboard';
 import type { ListItem } from '../lib/types';
 
 /** Gedeelde lijstweergave voor boodschappen en klusjes. Afgevinkt zakt naar beneden. */
@@ -17,8 +18,19 @@ export function Checklist<T extends ListItem>(props: {
   onDelete(id: string): void;
   onClearDone(): void;
   onReorder?(ids: string[]): void;
+  onEdit(item: T, text: string): void;
+  /** Extra regel per item, alleen zichtbaar tijdens het aanpassen */
+  details?(item: T): string;
 }) {
   const [text, setText] = useState('');
+  const [editId, setEditId] = useState<string | null>(null);
+
+  const touchY = useRef(0);
+  const onTouchEnd = (e: TouchEvent<HTMLInputElement>) => {
+    if (document.activeElement === e.currentTarget || Math.abs(e.changedTouches[0].clientY - touchY.current) > 10) return;
+    e.preventDefault();
+    focusInPlace(e.currentTarget);
+  };
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -36,18 +48,39 @@ export function Checklist<T extends ListItem>(props: {
       {handle}
       <button
         type="button"
+        role="checkbox"
+        aria-checked={item.done}
+        aria-label={item.text}
         onClick={() => props.onToggle(item)}
-        className="flex min-h-13 flex-1 items-center gap-3 py-2 pl-1 text-left"
+        className="grid h-13 w-10 shrink-0 place-items-center"
       >
         <span
-          className={`grid size-6 shrink-0 place-items-center rounded-full border-2 transition ${
+          className={`grid size-6 place-items-center rounded-full border-2 transition ${
             item.done ? 'border-accent-600 bg-accent-600 text-white' : 'border-stone-300 dark:border-stone-600'
           }`}
         >
           {item.done && <IconCheck width={14} height={14} strokeWidth={3} />}
         </span>
-        <span className={`text-[15px] leading-snug ${item.done ? 'text-stone-500 line-through' : ''}`}>{item.text}</span>
       </button>
+      {editId === item.id ? (
+        <div className="min-w-0 flex-1 py-2">
+          <EditText
+            text={item.text}
+            onSave={(t) => props.onEdit(item, t)}
+            onClose={() => setEditId((id) => (id === item.id ? null : id))}
+          />
+          {props.details && <p className="mt-0.5 text-xs text-stone-500 dark:text-stone-400">{props.details(item)}</p>}
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setEditId(item.id)}
+          aria-label={`Bewerk ${item.text}`}
+          className={`min-h-13 min-w-0 flex-1 py-2 text-left text-[15px] leading-snug wrap-anywhere ${item.done ? 'text-stone-500 line-through' : ''}`}
+        >
+          {item.text}
+        </button>
+      )}
       <button
         type="button"
         onClick={() => props.onDelete(item.id)}
@@ -63,12 +96,14 @@ export function Checklist<T extends ListItem>(props: {
     <div className="space-y-4 pb-16">
       <form
         onSubmit={submit}
-        className="fixed inset-x-0 bottom-[calc(4.4rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-2xl px-4 pb-2"
+        className="kb-dock fixed inset-x-0 bottom-[calc(4.4rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-2xl px-4 pb-2"
       >
         <div className="flex items-center gap-2 rounded-2xl bg-white p-1.5 shadow-lg ring-1 ring-black/5 focus-within:ring-2 focus-within:ring-accent-500 dark:bg-stone-900 dark:ring-white/10">
           <input
             value={text}
             onChange={(e) => setText(e.target.value)}
+            onTouchStart={(e) => { touchY.current = e.touches[0].clientY; }}
+            onTouchEnd={onTouchEnd}
             placeholder={props.placeholder}
             enterKeyHint="done"
             className="min-w-0 flex-1 bg-transparent px-3 py-2 text-base outline-none placeholder:text-stone-400"
@@ -103,5 +138,47 @@ export function Checklist<T extends ListItem>(props: {
         </div>
       )}
     </div>
+  );
+}
+
+/** Tekst ter plekke aanpassen: Enter of ergens anders tikken bewaart, Escape of een leeg veld laat het zoals het was. */
+function EditText(props: { text: string; onSave(text: string): void; onClose(): void }) {
+  const [text, setText] = useState(props.text);
+  const ref = useRef<HTMLTextAreaElement>(null);
+  const cancelled = useRef(false);
+
+  useLayoutEffect(() => {
+    const el = ref.current!;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight}px`;
+  }, [text]);
+
+  useLayoutEffect(() => {
+    const el = ref.current!;
+    el.focus();
+    el.setSelectionRange(el.value.length, el.value.length);
+  }, []);
+
+  return (
+    <textarea
+      ref={ref}
+      rows={1}
+      value={text}
+      onChange={(e) => setText(e.target.value.replace(/\n/g, ' '))}
+      onKeyDown={(e) => {
+        if (e.nativeEvent.isComposing) return;
+        if (e.key === 'Escape') cancelled.current = true;
+        if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.currentTarget.blur(); }
+      }}
+      onBlur={() => {
+        const clean = text.trim();
+        if (!cancelled.current && clean && clean !== props.text) props.onSave(clean);
+        // even wachten: zou de rij meteen krimpen, dan mist de tik die het veld verliet zijn doel
+        window.setTimeout(props.onClose, 150);
+      }}
+      enterKeyHint="done"
+      aria-label="Tekst aanpassen"
+      className="block w-full resize-none overflow-hidden bg-transparent text-base leading-snug outline-none"
+    />
   );
 }

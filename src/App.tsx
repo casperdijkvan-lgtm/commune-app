@@ -3,6 +3,7 @@ import type { Session } from '@supabase/supabase-js';
 import { IconCalendar, IconCamera, IconCart, IconChores, IconMeals, IconSettings } from './components/Icons';
 import { InstallHint } from './components/InstallHint';
 import { Spinner, Toast } from './components/ui';
+import { watchKeyboard } from './lib/keyboard';
 import { HouseholdProvider, useStore } from './lib/store';
 import { isConfigured, supabase } from './lib/supabase';
 import type { CalEvent, Household, Person, Role } from './lib/types';
@@ -105,6 +106,8 @@ function Shell() {
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
+  useEffect(watchKeyboard, []);
+
   const go = (t: Tab) => {
     if (t === tab) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
     history.replaceState(null, '', `#/${t}`);
@@ -145,7 +148,7 @@ function Shell() {
         {tab === 'bord' && <Board />}
       </main>
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-stone-200/70 bg-white/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl dark:border-stone-800/70 dark:bg-stone-900/90">
+      <nav className="kb-hide fixed inset-x-0 bottom-0 z-40 border-t border-stone-200/70 bg-white/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl dark:border-stone-800/70 dark:bg-stone-900/90">
         <div className="mx-auto grid max-w-2xl grid-cols-5">
           {TABS.map((t) => {
             const active = t.id === tab;

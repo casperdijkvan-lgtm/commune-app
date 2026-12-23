@@ -35,12 +35,14 @@ interface Store {
   addGuest(date: string, name: string): Promise<void>;
   addShopping(text: string): Promise<void>;
   toggleShopping(item: ListItem): Promise<void>;
+  editShopping(id: string, text: string): Promise<void>;
   deleteShopping(id: string): Promise<void>;
   clearShoppingDone(): Promise<void>;
   addFavorite(text: string): Promise<void>;
   deleteFavorite(id: string): Promise<void>;
   addChore(text: string): Promise<void>;
   toggleChore(item: Chore): Promise<void>;
+  editChore(id: string, text: string): Promise<void>;
   deleteChore(id: string): Promise<void>;
   clearChoresDone(): Promise<void>;
   reorderChores(ids: string[]): Promise<void>;
@@ -258,6 +260,12 @@ export function HouseholdProvider(props: { household: Household; role: Role; use
     if (error) { report(error); void loaders.shopping_items(); }
   }, [loaders, report]);
 
+  const editShopping = useCallback(async (id: string, text: string) => {
+    setShopping((prev) => prev.map((i) => (i.id === id ? { ...i, text } : i)));
+    const { error } = await supabase.from('shopping_items').update({ text }).eq('id', id);
+    if (error) { report(error); void loaders.shopping_items(); }
+  }, [loaders, report]);
+
   const deleteShopping = useCallback(async (id: string) => {
     setShopping((prev) => prev.filter((i) => i.id !== id));
     const { error } = await supabase.from('shopping_items').delete().eq('id', id);
@@ -304,6 +312,12 @@ export function HouseholdProvider(props: { household: Household; role: Role; use
     const { error } = await supabase.from('chores').update({ done, done_at, position }).eq('id', item.id);
     if (error) { report(error); void loaders.chores(); }
   }, [chores, loaders, report]);
+
+  const editChore = useCallback(async (id: string, text: string) => {
+    setChores((prev) => prev.map((i) => (i.id === id ? { ...i, text } : i)));
+    const { error } = await supabase.from('chores').update({ text }).eq('id', id);
+    if (error) { report(error); void loaders.chores(); }
+  }, [loaders, report]);
 
   const deleteChore = useCallback(async (id: string) => {
     setChores((prev) => prev.filter((c) => c.id !== id));
@@ -423,8 +437,8 @@ export function HouseholdProvider(props: { household: Household; role: Role; use
   const value: Store = {
     household, role, userId, persons, residents, guests, me, entries, shopping, favorites, chores, events, photos,
     toast, showToast, ensureRange, statusFor, setMeal, removeMeal, addGuest,
-    addShopping, toggleShopping, deleteShopping, clearShoppingDone, addFavorite, deleteFavorite,
-    addChore, toggleChore, deleteChore, clearChoresDone, reorderChores,
+    addShopping, toggleShopping, editShopping, deleteShopping, clearShoppingDone, addFavorite, deleteFavorite,
+    addChore, toggleChore, editChore, deleteChore, clearChoresDone, reorderChores,
     saveEvent, deleteEvent, uploadPhoto, deletePhoto, photoUrl, updatePerson, addResident, renameHousehold,
   };
 
