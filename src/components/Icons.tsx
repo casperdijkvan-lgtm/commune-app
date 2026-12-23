@@ -17,6 +17,7 @@ export const IconCheck = (p: P) => (<svg {...base(p)}><path d="m5 12.5 4.5 4.5L1
 export const IconLeft = (p: P) => (<svg {...base(p)}><path d="m15 18-6-6 6-6" /></svg>);
 export const IconRight = (p: P) => (<svg {...base(p)}><path d="m9 18 6-6-6-6" /></svg>);
 export const IconCamera = (p: P) => (<svg {...base(p)}><path d="M14.5 4h-5L7.5 6.5H5A2 2 0 0 0 3 8.5v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-2.5z" /><circle cx="12" cy="13" r="3.5" /></svg>);
+export const IconCrop = (p: P) => (<svg {...base(p)}><path d="M6.5 2.5v13a2 2 0 0 0 2 2h13M2.5 6.5h13a2 2 0 0 1 2 2v13" /></svg>);
 export const IconCar = (p: P) => (<svg {...base(p)}><path d="M5 17h14M5 17a2 2 0 1 0 4 0M15 17a2 2 0 1 0 4 0M3.5 17v-4l2-5.2A2 2 0 0 1 7.4 6.5h9.2a2 2 0 0 1 1.9 1.3l2 5.2v4" /><path d="M3.5 13h17" /></svg>);
 export const IconBed = (p: P) => (<svg {...base(p)}><path d="M2.5 19V6M2.5 15h19v4M21.5 15v-3a3 3 0 0 0-3-3H11v6" /><circle cx="6.5" cy="11" r="2" /></svg>);
 export const IconStar = (p: P) => (<svg {...base(p)}><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" /></svg>);

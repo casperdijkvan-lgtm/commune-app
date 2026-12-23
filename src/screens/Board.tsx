@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { IconCamera } from '../components/Icons';
+import { IconCamera, IconCrop } from '../components/Icons';
 import { PhotoCropper } from '../components/PhotoCropper';
 import { PhotoViewer } from '../components/PhotoViewer';
 import { Spinner } from '../components/ui';
@@ -125,13 +125,15 @@ function PhotoCard({ weekStart }: { weekStart: string }) {
         <h2 className="min-w-0 truncate text-[15px] font-semibold">
           {title} <span className="text-xs font-normal text-stone-500">{weekLabel(weekStart)}{weekStart === startOfWeek(today()) ? ' · deze week' : ''}</span>
         </h2>
-        <div className="flex shrink-0 gap-4 text-sm font-medium text-accent-700 dark:text-accent-400">
+        <div className="-my-1 flex shrink-0">
           {photo && (
-            <button type="button" onClick={() => void upload.cropExisting(photo.path)} disabled={upload.busy} className="py-1" aria-label={`Foto van ${title} bijsnijden`}>
-              {upload.busy ? 'Bezig…' : 'Bijsnijden'}
+            <button type="button" onClick={() => void upload.cropExisting(photo.path)} disabled={upload.busy} className="btn-icon text-accent-700 dark:text-accent-400" aria-label={`Foto van ${title} bijsnijden`} title="Bijsnijden">
+              {upload.busy ? <Spinner /> : <IconCrop width={20} height={20} />}
             </button>
           )}
-          <button type="button" onClick={upload.open} disabled={upload.busy} className="py-1" aria-label={`Foto van ${title} vervangen`}>Vervangen</button>
+          <button type="button" onClick={upload.open} disabled={upload.busy} className="btn-icon text-accent-700 dark:text-accent-400" aria-label={`Foto van ${title} vervangen`} title="Vervangen">
+            <IconCamera width={20} height={20} />
+          </button>
         </div>
       </div>
       <button
