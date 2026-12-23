@@ -2,9 +2,13 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { IconTrash } from '../components/Icons';
 import { Field, Segmented, Sheet } from '../components/ui';
 import { addDays, isoToLocalDate, isoToLocalTime, localToISO, today } from '../lib/dates';
-import { bettyConflicts, eventTitle, eventWhen } from '../lib/events';
+import { bettyConflicts, eventTitle, eventWhen, MEETING_TITLE } from '../lib/events';
 import { useStore, type EventDraft } from '../lib/store';
 import type { CalEvent, EventKind } from '../lib/types';
+
+/** Voorgestelde tijden bij een nieuwe afspraak; vergaderen doen we 's avonds */
+const defaultTimes = (kind: EventKind) =>
+  kind === 'vergadering' ? { startTime: '20:00', endTime: '22:00' } : { startTime: '10:00', endTime: '12:00' };
 
 interface Form {
   kind: EventKind;
@@ -24,7 +28,7 @@ function initialForm(ev: CalEvent | null, kind: EventKind, date?: string): Form 
   if (!ev) {
     return {
       kind, title: '', allDay: kind === 'logeren', startDate: d, endDate: kind === 'logeren' ? addDays(d, 1) : d,
-      startTime: '10:00', endTime: '12:00', personId: '', guestName: '', note: '',
+      ...defaultTimes(kind), personId: '', guestName: '', note: '',
     };
   }
   return {
@@ -59,8 +63,10 @@ export function EventSheet(props: { open: boolean; event: CalEvent | null; onClo
   const setKind = (kind: EventKind) =>
     setF((prev) => ({
       ...prev,
+      // alleen tijden vervangen die nog niet zijn aangepast
+      ...(!props.event && prev.startTime === defaultTimes(prev.kind).startTime && prev.endTime === defaultTimes(prev.kind).endTime ? defaultTimes(kind) : null),
       kind,
-      allDay: kind === 'logeren' ? true : kind === 'betty' ? false : prev.allDay,
+      allDay: kind === 'logeren' ? true : kind === 'algemeen' ? prev.allDay : false,
       endDate: kind === 'logeren' && prev.endDate <= prev.startDate ? addDays(prev.startDate, 1) : prev.endDate,
     }));
 
@@ -78,13 +84,13 @@ export function EventSheet(props: { open: boolean; event: CalEvent | null; onClo
     const draft: EventDraft = {
       id: props.event?.id,
       kind: f.kind,
-      title: f.kind === 'algemeen' ? f.title.trim() || null : null,
+      title: f.kind === 'algemeen' ? f.title.trim() || null : f.kind === 'vergadering' ? MEETING_TITLE : null,
       all_day: f.allDay,
       start_date: f.allDay ? f.startDate : null,
       end_date: f.allDay ? f.endDate : null,
       starts_at: f.allDay ? null : localToISO(f.startDate, f.startTime),
       ends_at: f.allDay ? null : localToISO(f.endDate, f.endTime),
-      person_id: f.personId || null,
+      person_id: f.kind === 'vergadering' ? null : f.personId || null,
       guest_name: f.kind === 'logeren' ? f.guestName.trim() || null : null,
       note: f.note.trim() || null,
     };
@@ -130,7 +136,7 @@ export function EventSheet(props: { open: boolean; event: CalEvent | null; onClo
         <Segmented
           value={f.kind}
           onChange={setKind}
-          options={[{ value: 'betty', label: '🚗 Betty' }, { value: 'logeren', label: '🛏️ Logeren' }, { value: 'algemeen', label: '⭐ Algemeen' }]}
+          options={[{ value: 'betty', label: '🚗 Betty' }, { value: 'logeren', label: '🛏️ Logeren' }, { value: 'vergadering', label: '👥 Vergadering' }, { value: 'algemeen', label: '⭐ Algemeen' }]}
         />
 
         {f.kind === 'algemeen' && (
@@ -180,7 +186,7 @@ export function EventSheet(props: { open: boolean; event: CalEvent | null; onClo
         {f.kind === 'betty' && personSelect('Wie rijdt?', 'Kies…')}
         {f.kind === 'logeren' && personSelect('Bij wie?', 'Niemand in het bijzonder')}
 
-        <Field label={f.kind === 'betty' ? 'Bestemming / notitie' : 'Notitie'}>
+        <Field label={f.kind === 'betty' ? 'Bestemming / notitie' : f.kind === 'vergadering' ? 'Agendapunten' : 'Notitie'}>
           <textarea value={f.note} onChange={(e) => set('note', e.target.value)} rows={2} className="input resize-none" placeholder="Optioneel" />
         </Field>
 

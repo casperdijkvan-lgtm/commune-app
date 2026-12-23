@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { IconBed, IconCalendar, IconCar, IconPlus, IconStar } from '../components/Icons';
+import { IconBed, IconCalendar, IconCar, IconPlus, IconStar, IconUsers } from '../components/Icons';
 import { Empty } from '../components/ui';
 import { addDays, dayLong, today } from '../lib/dates';
 import { eventEndDate, eventStartDate, eventTitle, eventWhen, isUpcoming, KIND_COLOR, KIND_LABEL, sortEvents } from '../lib/events';
@@ -11,6 +11,7 @@ type Filter = 'alles' | EventKind;
 export function KindIcon({ kind, size = 16 }: { kind: EventKind; size?: number }) {
   if (kind === 'betty') return <IconCar width={size} height={size} />;
   if (kind === 'logeren') return <IconBed width={size} height={size} />;
+  if (kind === 'vergadering') return <IconUsers width={size} height={size} />;
   return <IconStar width={size} height={size} />;
 }
 
@@ -40,6 +41,7 @@ export function Agenda(props: { onOpenEvent(e: CalEvent): void; onNew(): void })
     { value: 'alles', label: 'Alles' },
     { value: 'betty', label: 'Betty' },
     { value: 'logeren', label: 'Logeren' },
+    { value: 'vergadering', label: 'Vergaderingen' },
     { value: 'algemeen', label: 'Algemeen' },
   ];
 

@@ -342,7 +342,7 @@ function CalendarFeed() {
   const webcal = https.replace(/^https?:/, 'webcal:');
 
   return (
-    <Section title="Agenda op iPhone" hint="Abonneer je op de gedeelde agenda (Betty, logés, afspraken). Wijzigen doe je hier in de app.">
+    <Section title="Agenda op iPhone" hint="Abonneer je op de gedeelde agenda (Betty, logés, vergaderingen, afspraken). Wijzigen doe je hier in de app.">
       {token === undefined ? null : !token ? (
         <button onClick={() => void create()} className="btn-secondary w-full gap-2 py-3"><IconCalendar width={18} height={18} /> Persoonlijke agendalink maken</button>
       ) : (

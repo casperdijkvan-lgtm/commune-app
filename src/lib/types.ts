@@ -58,7 +58,7 @@ export interface Chore extends ListItem {
   position: number;
 }
 
-export type EventKind = 'betty' | 'logeren' | 'algemeen';
+export type EventKind = 'betty' | 'logeren' | 'vergadering' | 'algemeen';
 
 export interface CalEvent {
   id: string;

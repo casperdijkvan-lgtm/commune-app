@@ -1,8 +1,11 @@
 import { dayMonth, isoToLocalDate, isoToLocalTime, today } from './dates';
 import type { CalEvent, EventKind, Person } from './types';
 
-export const KIND_LABEL: Record<EventKind, string> = { betty: 'Betty', logeren: 'Logeren', algemeen: 'Algemeen' };
-export const KIND_COLOR: Record<EventKind, string> = { betty: '#3b82f6', logeren: '#8e6cc0', algemeen: '#d97706' };
+export const KIND_LABEL: Record<EventKind, string> = { betty: 'Betty', logeren: 'Logeren', vergadering: 'Vergadering', algemeen: 'Algemeen' };
+export const KIND_COLOR: Record<EventKind, string> = { betty: '#3b82f6', logeren: '#8e6cc0', vergadering: '#0d9488', algemeen: '#d97706' };
+
+/** Vaste titel; wordt ook opgeslagen, zodat het agenda-abonnement hem toont */
+export const MEETING_TITLE = 'Commune-vergadering';
 
 export function eventStartDate(e: CalEvent): string {
   return e.all_day ? e.start_date! : isoToLocalDate(e.starts_at!);
@@ -37,6 +40,7 @@ export function eventTitle(e: CalEvent, persons: Person[]): string {
   const who = e.person_id ? persons.find((p) => p.id === e.person_id)?.name : undefined;
   if (e.kind === 'betty') return who ? `Betty · ${who}` : 'Betty';
   if (e.kind === 'logeren') return `${e.guest_name || 'Logé'} logeert${who ? ` bij ${who}` : ''}`;
+  if (e.kind === 'vergadering') return MEETING_TITLE;
   return e.title || 'Afspraak';
 }
 

@@ -6,7 +6,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 
 type EventRow = {
   id: string;
-  kind: "betty" | "logeren" | "algemeen";
+  kind: "betty" | "logeren" | "vergadering" | "algemeen";
   title: string | null;
   all_day: boolean;
   start_date: string | null;
@@ -120,7 +120,7 @@ Deno.serve(async (req) => {
     }
     lines.push(`SUMMARY:${esc(summary)}`);
     if (e.note) lines.push(`DESCRIPTION:${esc(e.note)}`);
-    lines.push(`CATEGORIES:${e.kind === "betty" ? "Betty" : e.kind === "logeren" ? "Logeren" : "Algemeen"}`);
+    lines.push(`CATEGORIES:${e.kind === "betty" ? "Betty" : e.kind === "logeren" ? "Logeren" : e.kind === "vergadering" ? "Vergadering" : "Algemeen"}`);
     lines.push("END:VEVENT");
   }
   lines.push("END:VCALENDAR");

@@ -70,13 +70,13 @@ export function Field(props: { label: string; children: ReactNode; hint?: string
 
 export function Segmented<T extends string>(props: { value: T; options: { value: T; label: string }[]; onChange(v: T): void }) {
   return (
-    <div className="flex rounded-2xl bg-stone-100 p-1 dark:bg-stone-800">
+    <div className="grid grid-cols-2 rounded-2xl bg-stone-100 p-1 dark:bg-stone-800">
       {props.options.map((o) => (
         <button
           key={o.value}
           type="button"
           onClick={() => props.onChange(o.value)}
-          className={`flex-1 rounded-xl px-3 py-2 text-sm font-medium transition ${
+          className={`rounded-xl px-3 py-2 text-sm font-medium transition ${
             props.value === o.value
               ? 'bg-white text-stone-900 shadow-sm dark:bg-stone-700 dark:text-white'
               : 'text-stone-500 hover:text-stone-800 dark:hover:text-stone-200'
