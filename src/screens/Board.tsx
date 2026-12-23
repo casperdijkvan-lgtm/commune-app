@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { IconCamera } from '../components/Icons';
+import { PhotoCropper } from '../components/PhotoCropper';
 import { PhotoViewer } from '../components/PhotoViewer';
 import { Spinner } from '../components/ui';
 import { addDays, isoWeekNumber, startOfWeek, today, weekdayIndex, weekLabel } from '../lib/dates';
+import { isFullCrop } from '../lib/image';
 import { useStore } from '../lib/store';
 
 const PAGE = 6;
@@ -37,22 +39,41 @@ export function Board() {
   );
 }
 
+/** Foto kiezen of een bestaande ophalen, en daarna bijsnijden en opslaan */
 function useUpload(weekStart: string) {
-  const { uploadPhoto } = useStore();
+  const { uploadPhoto, photoFile } = useStore();
   const [busy, setBusy] = useState(false);
+  const [draft, setDraft] = useState<{ file: Blob; existing: boolean } | null>(null);
   const ref = useRef<HTMLInputElement>(null);
-  const pick = async (files: FileList | null) => {
-    const f = files?.[0];
-    if (!f) return;
-    setBusy(true);
-    await uploadPhoto(weekStart, f);
-    setBusy(false);
-    if (ref.current) ref.current.value = '';
+  const close = useCallback(() => setDraft(null), []);
+  const pick = (files: FileList | null) => {
+    const file = files?.[0];
+    if (file) setDraft({ file, existing: false });
+    if (ref.current) ref.current.value = ''; // dezelfde foto nog eens kiezen moet kunnen
   };
   return {
     busy,
     open: () => ref.current?.click(),
-    input: <input ref={ref} type="file" accept="image/*" className="hidden" onChange={(e) => void pick(e.target.files)} />,
+    cropExisting: async (path: string) => {
+      setBusy(true);
+      const file = await photoFile(path);
+      setBusy(false);
+      if (file) setDraft({ file, existing: true });
+    },
+    ui: (
+      <>
+        <input ref={ref} type="file" accept="image/*" className="hidden" onChange={(e) => pick(e.target.files)} />
+        {draft && (
+          <PhotoCropper
+            file={draft.file}
+            title={`Week ${isoWeekNumber(weekStart)}`}
+            onClose={close}
+            // bestaande foto zonder uitsnede: er valt niets op te slaan
+            onSave={async (crop) => (draft.existing && isFullCrop(crop)) || uploadPhoto(weekStart, draft.file, crop)}
+          />
+        )}
+      </>
+    ),
   };
 }
 
@@ -78,7 +99,7 @@ function UploadButton(props: { weekStart: string; label: string; highlight?: boo
           <span className="block text-xs text-stone-500">Week {isoWeekNumber(props.weekStart)} · {weekLabel(props.weekStart)}</span>
         </span>
       </button>
-      {upload.input}
+      {upload.ui}
     </>
   );
 }
@@ -104,9 +125,14 @@ function PhotoCard({ weekStart }: { weekStart: string }) {
         <h2 className="min-w-0 truncate text-[15px] font-semibold">
           {title} <span className="text-xs font-normal text-stone-500">{weekLabel(weekStart)}{weekStart === startOfWeek(today()) ? ' · deze week' : ''}</span>
         </h2>
-        <button type="button" onClick={upload.open} disabled={upload.busy} className="shrink-0 py-1 text-sm font-medium text-accent-700 dark:text-accent-400" aria-label={`Foto van ${title} vervangen`}>
-          {upload.busy ? 'Bezig…' : 'Vervangen'}
-        </button>
+        <div className="flex shrink-0 gap-4 text-sm font-medium text-accent-700 dark:text-accent-400">
+          {photo && (
+            <button type="button" onClick={() => void upload.cropExisting(photo.path)} disabled={upload.busy} className="py-1" aria-label={`Foto van ${title} bijsnijden`}>
+              {upload.busy ? 'Bezig…' : 'Bijsnijden'}
+            </button>
+          )}
+          <button type="button" onClick={upload.open} disabled={upload.busy} className="py-1" aria-label={`Foto van ${title} vervangen`}>Vervangen</button>
+        </div>
       </div>
       <button
         type="button"
@@ -117,7 +143,7 @@ function PhotoCard({ weekStart }: { weekStart: string }) {
       >
         {url ? <img src={url} alt="" className="w-full" /> : <Spinner />}
       </button>
-      {upload.input}
+      {upload.ui}
       {open && url && <PhotoViewer url={url} title={`Planbord ${title.toLowerCase()}`} onClose={() => setOpen(false)} />}
     </section>
   );

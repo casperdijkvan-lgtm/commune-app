@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { errorMessage, supabase } from './supabase';
 import { GUEST_COLOR, PERSON_COLORS } from './colors';
-import { resizeImage } from './image';
+import { resizeImage, type Crop } from './image';
 import type { CalEvent, Chore, Favorite, Household, ListItem, MealEntry, MealStatus, Person, Role, WeekPhoto } from './types';
 
 type Table = 'persons' | 'meal_entries' | 'week_photos' | 'shopping_items' | 'chores' | 'events';
@@ -48,7 +48,9 @@ interface Store {
   reorderChores(ids: string[]): Promise<void>;
   saveEvent(ev: EventDraft): Promise<boolean>;
   deleteEvent(id: string): Promise<void>;
-  uploadPhoto(weekStart: string, file: File): Promise<void>;
+  /** false = mislukt (de melding is dan al getoond) */
+  uploadPhoto(weekStart: string, file: Blob, crop: Crop): Promise<boolean>;
+  photoFile(path: string): Promise<Blob | null>;
   deletePhoto(weekStart: string): Promise<void>;
   photoUrl(path: string): Promise<string | null>;
   updatePerson(id: string, patch: Partial<Person>): Promise<void>;
@@ -379,9 +381,15 @@ export function HouseholdProvider(props: { household: Household; role: Role; use
     return data.signedUrl;
   }, [report]);
 
-  const uploadPhoto = useCallback(async (weekStart: string, file: File) => {
+  const photoFile = useCallback(async (path: string) => {
+    const { data, error } = await supabase.storage.from('planbord').download(path);
+    if (error || !data) { report(error); return null; }
+    return data;
+  }, [report]);
+
+  const uploadPhoto = useCallback(async (weekStart: string, file: Blob, crop: Crop): Promise<boolean> => {
     try {
-      const blob = await resizeImage(file);
+      const blob = await resizeImage(file, crop);
       const path = `${hid}/${weekStart}-${Date.now()}.jpg`;
       const up = await supabase.storage.from('planbord').upload(path, blob, { contentType: 'image/jpeg' });
       if (up.error) throw up.error;
@@ -394,8 +402,10 @@ export function HouseholdProvider(props: { household: Household; role: Role; use
       if (old) void supabase.storage.from('planbord').remove([old.path]);
       await loaders.week_photos();
       showToast('Foto van het planbord opgeslagen');
+      return true;
     } catch (e) {
       report(e);
+      return false;
     }
   }, [hid, loaders, photos, report, showToast, userId]);
 
@@ -439,7 +449,7 @@ export function HouseholdProvider(props: { household: Household; role: Role; use
     toast, showToast, ensureRange, statusFor, setMeal, removeMeal, addGuest,
     addShopping, toggleShopping, editShopping, deleteShopping, clearShoppingDone, addFavorite, deleteFavorite,
     addChore, toggleChore, editChore, deleteChore, clearChoresDone, reorderChores,
-    saveEvent, deleteEvent, uploadPhoto, deletePhoto, photoUrl, updatePerson, addResident, renameHousehold,
+    saveEvent, deleteEvent, uploadPhoto, deletePhoto, photoUrl, photoFile, updatePerson, addResident, renameHousehold,
   };
 
   return <Ctx.Provider value={value}>{props.children}</Ctx.Provider>;

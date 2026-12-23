@@ -92,7 +92,7 @@ export function Segmented<T extends string>(props: { value: T; options: { value:
 export function Toast({ message }: { message: string | null }) {
   if (!message) return null;
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-[60] flex justify-center px-4">
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-[80] flex justify-center px-4">
       <div className="animate-up rounded-2xl bg-stone-900 px-4 py-2.5 text-sm text-white shadow-lg dark:bg-stone-100 dark:text-stone-900">
         {message}
       </div>
