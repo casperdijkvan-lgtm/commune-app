@@ -1,6 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useStore } from '../lib/store';
-import { IconCheck, IconPlus, IconRepeat, IconX } from './Icons';
+import { IconCheck, IconPlus, IconRepeat, IconRight, IconX } from './Icons';
+
+/** Openen en sluiten zitten op precies dezelfde plek aan de rechterrand */
+const EDGE_BUTTON = 'kb-hide fixed top-1/2 right-0 grid h-14 w-8 -translate-y-1/2 place-items-center rounded-l-2xl bg-accent-600 text-white shadow-lg transition hover:bg-accent-700';
 
 /** Knopje aan de rechterrand dat een venster met vaste boodschappen uitschuift. */
 export function FavoritesDrawer() {
@@ -34,7 +37,7 @@ export function FavoritesDrawer() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="kb-hide fixed top-1/2 right-0 z-20 grid h-14 w-8 -translate-y-1/2 place-items-center rounded-l-2xl bg-accent-600 text-white shadow-lg transition hover:bg-accent-700"
+        className={`${EDGE_BUTTON} z-20`}
         aria-label="Vaste boodschappen openen"
         title="Vaste boodschappen"
       >
@@ -59,7 +62,7 @@ export function FavoritesDrawer() {
                   <button type="submit" disabled={!text.trim()} className="btn-primary size-11 shrink-0 p-0" aria-label="Vaste boodschap bewaren"><IconPlus /></button>
                 </form>
 
-                <div className="flex-1 overflow-y-auto overscroll-contain px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+                <div className="flex-1 overflow-y-auto overscroll-contain pr-11 pl-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
                   {s.favorites.length === 0 ? (
                     <p className="py-6 text-center text-sm text-stone-500">Bewaar hier wat jullie vaak halen. Daarna zet je het met één tik op de lijst.</p>
                   ) : (
@@ -97,6 +100,9 @@ export function FavoritesDrawer() {
               </>
             )}
           </div>
+          <button type="button" onClick={close} className={EDGE_BUTTON} aria-label="Vaste boodschappen inklappen" title="Inklappen">
+            <IconRight width={18} height={18} />
+          </button>
         </div>
       )}
     </>
