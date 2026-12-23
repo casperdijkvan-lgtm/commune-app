@@ -41,7 +41,7 @@ export function Agenda(props: { onOpenEvent(e: CalEvent): void; onNew(): void })
     { value: 'alles', label: 'Alles' },
     { value: 'betty', label: 'Betty' },
     { value: 'logeren', label: 'Logeren' },
-    { value: 'vergadering', label: 'Vergaderingen' },
+    { value: 'vergadering', label: 'Vergadering' },
     { value: 'algemeen', label: 'Algemeen' },
   ];
 
@@ -50,12 +50,12 @@ export function Agenda(props: { onOpenEvent(e: CalEvent): void; onNew(): void })
 
   return (
     <div className="space-y-3">
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+      <div className="-mx-1 flex gap-1 pb-1 min-[360px]:gap-1.5">
         {filters.map((f) => (
           <button
             key={f.value}
             onClick={() => setFilter(f.value)}
-            className={`h-9 shrink-0 rounded-full px-4 text-sm font-medium transition ${
+            className={`h-9 flex-auto rounded-full text-xs font-medium tracking-tight whitespace-nowrap transition min-[360px]:text-[13px] ${
               filter === f.value
                 ? 'bg-stone-900 text-white dark:bg-white dark:text-stone-900'
                 : 'bg-white text-stone-600 ring-1 ring-black/5 dark:bg-stone-900 dark:text-stone-300 dark:ring-white/10'
