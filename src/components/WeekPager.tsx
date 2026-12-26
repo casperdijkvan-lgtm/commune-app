@@ -45,16 +45,16 @@ export function WeekPager(props: { week: ReturnType<typeof useWeek>; action?: Re
       onTouchEnd={onTouchEnd}
       onTouchCancel={() => { touch.current = null; }}
     >
-      <div className="flex items-center gap-1">
+      <div className="-ml-2 flex flex-wrap items-center justify-end gap-1">
         <button className="btn-icon size-9" onClick={() => shift(-1)} aria-label="Vorige week"><IconLeft /></button>
         <button
           type="button"
           onClick={() => goTo(thisWeek)}
           disabled={weekStart === thisWeek}
-          className="min-w-0 flex-1 text-center leading-tight"
+          className="min-w-0 flex-[1_1_6rem] text-center leading-tight"
           aria-label={weekStart === thisWeek ? undefined : 'Naar deze week'}
         >
-          <div className="text-[15px] font-semibold">Week {isoWeekNumber(weekStart)}</div>
+          <div className="text-[0.9375rem] font-semibold">Week {isoWeekNumber(weekStart)}</div>
           <div className="text-xs text-stone-500">
             {weekLabel(weekStart)}
             {weekStart !== thisWeek && <span className="font-medium text-accent-700 dark:text-accent-400"> · naar nu</span>}

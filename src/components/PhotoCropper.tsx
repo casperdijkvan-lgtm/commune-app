@@ -98,7 +98,7 @@ export function PhotoCropper(props: { file: Blob; title: string; onSave(crop: Cr
 
   return (
     <div className="fixed inset-0 z-[70] flex animate-fade flex-col bg-black text-white" role="dialog" aria-modal="true" aria-label={props.title}>
-      <div className="flex items-center justify-between gap-3 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2">
+      <div className="flex items-center justify-between gap-3 pt-[max(0.75rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pb-2 pl-[max(1rem,env(safe-area-inset-left))]">
         <button type="button" onClick={onClose} disabled={busy} className="min-h-11 disabled:opacity-40">Annuleren</button>
         <span className="min-w-0 truncate font-medium">{props.title}</span>
         <button type="button" onClick={() => void save()} disabled={busy || !natural} className="btn-primary min-h-11 rounded-full">

@@ -1,6 +1,11 @@
 @import "tailwindcss";
 
+/* Weinig hoogte: telefoon liggend of een laag venster */
+@custom-variant short (@media (max-height: 30rem));
+
 @theme {
+  /* in px: bij een grotere tekstgrootte groeit de tekst, niet de witruimte eromheen */
+  --spacing: 4px;
   --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Inter, Roboto, sans-serif;
   --color-accent-50: #f0f0ff;
   --color-accent-100: #e3e2ff;
@@ -25,6 +30,31 @@
   @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 }
 
+/* Maten van de vaste onderdelen. De layout kijkt naar de beschikbare ruimte, niet naar het soort toestel:
+   smal = zwevende tabbalk onderaan, breed (md) = zijbalk links. De tabbalk is in px, net als in iOS
+   groeit die niet mee met de tekstgrootte. */
+:root {
+  --page: var(--color-stone-50);
+  --header: 3.75rem;
+  --tabbar-height: 58px;
+  --tabbar-gap: max(10px, calc(env(safe-area-inset-bottom) - 12px));
+  --sidebar: 0px;
+  /* wat er onderaan bedekt is */
+  --chrome-bottom: calc(var(--tabbar-height) + var(--tabbar-gap));
+  /* zijmarges van de inhoud */
+  --inset-l: max(16px, env(safe-area-inset-left));
+  --inset-r: max(16px, env(safe-area-inset-right));
+  @media (prefers-color-scheme: dark) { --page: var(--color-stone-950); }
+  @media (max-width: 359px) { --inset-l: 12px; --inset-r: 12px; }
+  @media (max-height: 30rem) { --header: 2.75rem; --tabbar-height: 44px; }
+  @media (min-width: 48rem) {
+    --sidebar: calc(clamp(13rem, 24vw, 16rem) + env(safe-area-inset-left));
+    --chrome-bottom: env(safe-area-inset-bottom);
+    --inset-l: 24px;
+    --inset-r: max(24px, env(safe-area-inset-right));
+  }
+}
+
 @layer base {
   html { -webkit-tap-highlight-color: transparent; color-scheme: light dark; }
   body {
@@ -32,12 +62,12 @@
     overscroll-behavior-y: none;
   }
   button:not(:disabled) { cursor: pointer; }
-  input, select, textarea { font-size: 16px; } /* voorkomt inzoomen op iOS */
+  input, select, textarea { font-size: max(16px, 1rem); } /* voorkomt inzoomen op iOS */
 }
 
 @layer components {
   .input {
-    @apply w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-[16px] outline-none transition
+    @apply w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-[max(16px,1rem)] outline-none transition
       placeholder:text-stone-400 focus:border-accent-500 focus:ring-2 focus:ring-accent-500/25
       dark:border-stone-700 dark:bg-stone-900;
   }
@@ -61,7 +91,74 @@
   }
 }
 
+@layer components {
+  .tabbar {
+    @apply fixed z-40 mx-auto flex rounded-full bg-white/75 p-1 shadow-lg ring-1 ring-black/5 backdrop-blur-xl backdrop-saturate-150
+      dark:bg-stone-800/75 dark:ring-white/10;
+    right: max(12px, env(safe-area-inset-right));
+    bottom: var(--tabbar-gap);
+    left: max(12px, env(safe-area-inset-left));
+    max-width: 480px;
+    height: var(--tabbar-height);
+  }
+  .tab {
+    @apply flex flex-auto flex-col items-center justify-center rounded-full font-medium tracking-tight text-stone-600 transition dark:text-stone-300;
+    gap: 1px;
+    font-size: 10.5px;
+    line-height: 14px;
+  }
+  .tab[aria-current] { @apply bg-accent-100 text-accent-700 dark:bg-accent-900/60 dark:text-accent-200; }
+  .tab svg { width: 24px; height: 24px; }
+  /* weinig hoogte: icoon naast de tekst */
+  @media (max-height: 30rem) {
+    .tab { flex-direction: row; gap: 6px; font-size: 12px; }
+    .tab svg { width: 20px; height: 20px; }
+  }
+  @media (min-width: 48rem) {
+    .tabbar {
+      @apply mx-0 flex-col gap-1 overflow-y-auto rounded-3xl p-3;
+      top: calc(0.5rem + env(safe-area-inset-top));
+      right: auto;
+      bottom: calc(0.5rem + env(safe-area-inset-bottom));
+      left: calc(0.5rem + env(safe-area-inset-left));
+      width: calc(var(--sidebar) - env(safe-area-inset-left) - 0.5rem);
+      height: auto;
+      max-width: none;
+    }
+    .tab { @apply min-h-11 flex-none flex-row justify-start gap-3 rounded-xl px-3 text-[0.9375rem] leading-tight; }
+    .tab:not([aria-current]):hover { @apply bg-black/5 dark:bg-white/5; }
+    .tab svg { width: 1.375rem; height: 1.375rem; }
+  }
+  @media (min-width: 48rem) and (max-height: 30rem) {
+    .tabbar { @apply gap-0 p-2; }
+    .tab { min-height: 2.5rem; }
+  }
+
+  /* Inhoud vervaagt onder de bediening, in plaats van een balk met een rand */
+  .scroll-edge-top::before, .scroll-edge-bottom {
+    pointer-events: none;
+    backdrop-filter: blur(10px);
+  }
+  .scroll-edge-top::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 -0.75rem;
+    z-index: -1;
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--page) 90%, transparent) 60%, transparent);
+    mask-image: linear-gradient(to bottom, black 70%, transparent);
+  }
+  .scroll-edge-bottom {
+    position: fixed;
+    inset: auto 0 0;
+    height: calc(var(--chrome-bottom) + 0.75rem);
+    background: linear-gradient(to top, color-mix(in srgb, var(--page) 90%, transparent) 30%, transparent);
+    mask-image: linear-gradient(to top, black 50%, transparent);
+  }
+}
+
 /* Toetsenbord open (zie lib/keyboard.ts): navigatie weg, invoerveld er direct boven.
    Buiten de lagen, zodat dit wint van de Tailwind-klassen op het element. */
-html[data-keyboard] :is(.kb-hide, .kb-dock:not(:focus-within)) { display: none; }
-html[data-keyboard] .kb-dock:focus-within { top: var(--visible-bottom); bottom: auto; transform: translateY(-100%); }
+@media (max-width: 47.99rem) {
+  html[data-keyboard] :is(.kb-hide, .kb-dock:not(:focus-within)) { display: none; }
+  html[data-keyboard] .kb-dock:focus-within { top: var(--visible-bottom); bottom: auto; transform: translateY(-100%); }
+}

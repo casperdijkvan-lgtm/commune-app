@@ -25,7 +25,7 @@ export function Meals() {
 
   useEffect(() => { ensureRange(weekStart, addDays(weekStart, 6)); }, [weekStart, ensureRange]);
 
-  const cols = `1.875rem repeat(${s.residents.length}, minmax(0, 1fr)) 2.25rem 1.625rem`;
+  const cols = `30px repeat(${s.residents.length}, minmax(0, 1fr)) 36px 1.625rem`;
 
   return (
     <>
@@ -45,10 +45,10 @@ export function Meals() {
           <div className="grid items-end gap-x-1 border-b border-stone-100 px-1.5 pt-1.5 pb-1 dark:border-stone-800" style={{ gridTemplateColumns: cols }}>
             <span />
             {s.residents.map((p) => (
-              <span key={p.id} className="truncate text-center text-[10.5px] font-semibold tracking-tight" style={{ color: p.color }} title={p.name}>{p.name}</span>
+              <span key={p.id} className="truncate text-center text-[0.65625rem] font-semibold tracking-tight" style={{ color: p.color }} title={p.name}>{p.name}</span>
             ))}
-            <span className="text-center text-[11px] font-semibold text-accent-700 dark:text-accent-400">Gast</span>
-            <span className="text-right text-[11px] font-medium text-stone-500">Eten</span>
+            <span className="text-center text-[0.6875rem] font-semibold text-accent-700 dark:text-accent-400">Gast</span>
+            <span className="text-right text-[0.6875rem] font-medium text-stone-500">Eten</span>
           </div>
           {days.map((d) => <DayRow key={d} date={d} cols={cols} isToday={d === t} isPast={d < t} />)}
         </div>
@@ -98,7 +98,7 @@ function DayRow(props: { date: string; cols: string; isToday: boolean; isPast: b
     >
       <div className={`rounded-xl py-1.5 text-center ${props.isToday ? 'bg-accent-600 text-white ring-1 ring-accent-600' : props.isPast ? 'line-through' : ''}`}>
         <div className="text-sm leading-none font-semibold">{WEEKDAY_LETTERS[wd]}</div>
-        <div className={`mt-0.5 text-[11px] leading-none tabular-nums ${props.isToday ? '' : 'text-stone-500'}`}>{date.slice(8).replace(/^0/, '')}</div>
+        <div className={`mt-0.5 text-[0.6875rem] leading-none tabular-nums ${props.isToday ? '' : 'text-stone-500'}`}>{date.slice(8).replace(/^0/, '')}</div>
       </div>
 
       {residentStatus.map(({ person, status }) => (
@@ -123,7 +123,7 @@ function DayRow(props: { date: string; cols: string; isToday: boolean; isPast: b
 
       <div className="flex h-9 flex-col items-end justify-center leading-none whitespace-nowrap" aria-label={`${eating} eters${maybe ? `, ${maybe} misschien` : ''}`}>
         <div className="text-lg leading-none font-semibold tabular-nums">{eating}</div>
-        {maybe > 0 && <div className="mt-px text-[10px] leading-none font-medium text-stone-500">+{maybe}?</div>}
+        {maybe > 0 && <div className="mt-px text-[0.625rem] leading-none font-medium text-stone-500">+{maybe}?</div>}
       </div>
 
       {hasExtras && (

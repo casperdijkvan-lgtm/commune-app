@@ -112,7 +112,7 @@ export function PhotoViewer({ url, title, onClose }: { url: string; title: strin
 
   return (
     <div className="fixed inset-0 z-[70] flex animate-fade flex-col" style={{ backgroundColor: `rgb(0 0 0 / ${Math.max(0.4, 1 - pull / 500)})` }} role="dialog" aria-modal="true" aria-label={title}>
-      <div className="z-10 flex items-center justify-between p-3 pt-[max(0.75rem,env(safe-area-inset-top))] pl-5 text-white">
+      <div className="z-10 flex items-center justify-between pt-[max(0.75rem,env(safe-area-inset-top))] pr-[max(0.75rem,env(safe-area-inset-right))] pb-3 pl-[max(1.25rem,env(safe-area-inset-left))] text-white">
         <span className="font-medium">{title}</span>
         <button type="button" onClick={onClose} className="grid size-11 place-items-center rounded-full bg-white/15" aria-label="Sluiten"><IconX /></button>
       </div>

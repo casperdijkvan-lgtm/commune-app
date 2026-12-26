@@ -24,16 +24,16 @@ export function Board() {
   const weeks = [...s.photos.keys()].sort().reverse();
 
   return (
-    <div className="space-y-5 py-2">
+    <div className="grid gap-x-6 gap-y-5 lg:grid-cols-2 lg:items-start">
       {(!s.photos.has(thisWeek) || !s.photos.has(nextWeek)) && (
-        <div className="space-y-2">
+        <div className="grid gap-2 lg:col-span-full lg:auto-cols-fr lg:grid-flow-col lg:gap-x-6">
           {!s.photos.has(thisWeek) && <UploadButton weekStart={thisWeek} label="Foto van deze week toevoegen" />}
           {!s.photos.has(nextWeek) && <UploadButton weekStart={nextWeek} label="Foto voor volgende week toevoegen" highlight={needsNextWeekPhoto(s.photos)} />}
         </div>
       )}
       {weeks.slice(0, limit).map((w) => <PhotoCard key={w} weekStart={w} />)}
       {weeks.length > limit && (
-        <button type="button" onClick={() => setLimit(limit + PAGE)} className="btn-secondary w-full py-3">Meer foto's tonen</button>
+        <button type="button" onClick={() => setLimit(limit + PAGE)} className="btn-secondary w-full py-3 lg:col-span-full">Meer foto's tonen</button>
       )}
     </div>
   );
@@ -95,7 +95,7 @@ function UploadButton(props: { weekStart: string; label: string; highlight?: boo
           {upload.busy ? <Spinner /> : <IconCamera width={20} height={20} />}
         </span>
         <span className="min-w-0">
-          <span className="block text-[15px] font-medium">{props.label}</span>
+          <span className="block text-[0.9375rem] font-medium">{props.label}</span>
           <span className="block text-xs text-stone-500">Week {isoWeekNumber(props.weekStart)} · {weekLabel(props.weekStart)}</span>
         </span>
       </button>
@@ -122,7 +122,7 @@ function PhotoCard({ weekStart }: { weekStart: string }) {
   return (
     <section>
       <div className="mb-2 flex items-center justify-between gap-2 px-1">
-        <h2 className="min-w-0 truncate text-[15px] font-semibold">
+        <h2 className="min-w-0 truncate text-[0.9375rem] font-semibold">
           {title} <span className="text-xs font-normal text-stone-500">{weekLabel(weekStart)}{weekStart === startOfWeek(today()) ? ' · deze week' : ''}</span>
         </h2>
         <div className="-my-1 flex shrink-0">

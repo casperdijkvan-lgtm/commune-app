@@ -10,6 +10,9 @@ import type { CalEvent, EventKind } from '../lib/types';
 const defaultTimes = (kind: EventKind) =>
   kind === 'vergadering' ? { startTime: '20:00', endTime: '22:00' } : { startTime: '10:00', endTime: '12:00' };
 
+/** Datum met de tijd ernaast; bij grote tekst komt de tijd eronder */
+const DATE_TIME = 'flex flex-wrap gap-3 *:first:flex-[1_1_8rem] *:last:flex-[0_1_7rem]';
+
 interface Form {
   kind: EventKind;
   title: string;
@@ -158,7 +161,7 @@ export function EventSheet(props: { open: boolean; event: CalEvent | null; onClo
         )}
 
         {f.allDay ? (
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] gap-3">
             <Field label={f.kind === 'logeren' ? 'Aankomst' : 'Van'}>
               <input type="date" value={f.startDate} onChange={(e) => setStartDate(e.target.value)} className="input" required />
             </Field>
@@ -167,19 +170,23 @@ export function EventSheet(props: { open: boolean; event: CalEvent | null; onClo
             </Field>
           </div>
         ) : (
-          <div className="grid grid-cols-[minmax(0,1fr)_7rem] gap-3">
-            <Field label="Begin">
-              <input type="date" value={f.startDate} onChange={(e) => setStartDate(e.target.value)} className="input" required />
-            </Field>
-            <Field label="&nbsp;">
-              <input type="time" value={f.startTime} onChange={(e) => set('startTime', e.target.value)} className="input" required />
-            </Field>
-            <Field label="Einde">
-              <input type="date" value={f.endDate} min={f.startDate} onChange={(e) => set('endDate', e.target.value)} className="input" required />
-            </Field>
-            <Field label="&nbsp;">
-              <input type="time" value={f.endTime} onChange={(e) => set('endTime', e.target.value)} className="input" required />
-            </Field>
+          <div className="space-y-3">
+            <div className={DATE_TIME}>
+              <Field label="Begin">
+                <input type="date" value={f.startDate} onChange={(e) => setStartDate(e.target.value)} className="input" required />
+              </Field>
+              <Field label="Tijd">
+                <input type="time" value={f.startTime} onChange={(e) => set('startTime', e.target.value)} className="input" required />
+              </Field>
+            </div>
+            <div className={DATE_TIME}>
+              <Field label="Einde">
+                <input type="date" value={f.endDate} min={f.startDate} onChange={(e) => set('endDate', e.target.value)} className="input" required />
+              </Field>
+              <Field label="Tijd">
+                <input type="time" value={f.endTime} onChange={(e) => set('endTime', e.target.value)} className="input" required />
+              </Field>
+            </div>
           </div>
         )}
 

@@ -49,13 +49,13 @@ export function Agenda(props: { onOpenEvent(e: CalEvent): void; onNew(): void })
   const label = (d: string) => (d === t ? 'Vandaag' : d === addDays(t, 1) ? 'Morgen' : dayLong(d));
 
   return (
-    <div className="space-y-3">
-      <div className="-mx-1 flex gap-1 pb-1 min-[360px]:gap-1.5">
+    <div className="space-y-3 max-md:pb-16">
+      <div className="flex flex-wrap gap-1 pb-1 min-[360px]:gap-1.5">
         {filters.map((f) => (
           <button
             key={f.value}
             onClick={() => setFilter(f.value)}
-            className={`h-9 flex-auto rounded-full text-xs font-medium tracking-tight whitespace-nowrap transition min-[360px]:text-[13px] ${
+            className={`h-9 flex-auto rounded-full px-0.5 text-xs md:flex-none md:px-4 font-medium tracking-tight whitespace-nowrap transition min-[360px]:text-[0.8125rem] ${
               filter === f.value
                 ? 'bg-stone-900 text-white dark:bg-white dark:text-stone-900'
                 : 'bg-white text-stone-600 ring-1 ring-black/5 dark:bg-stone-900 dark:text-stone-300 dark:ring-white/10'
@@ -94,11 +94,14 @@ export function Agenda(props: { onOpenEvent(e: CalEvent): void; onNew(): void })
                     <KindIcon kind={e.kind} size={15} />
                     <span className="sr-only">{KIND_LABEL[e.kind]}</span>
                   </span>
-                  <span className="min-w-0 flex-1 leading-tight">
-                    <span className="block truncate text-[15px] font-medium">{eventTitle(e, s.persons)}</span>
-                    {sub && <span className="block truncate text-xs text-stone-500">{sub}</span>}
+                  {/* bij grote tekst komt de tijd onder de titel */}
+                  <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 leading-tight">
+                    <span className="min-w-0 flex-[1_1_8rem]">
+                      <span className="block truncate text-[0.9375rem] font-medium">{eventTitle(e, s.persons)}</span>
+                      {sub && <span className="block truncate text-xs text-stone-500">{sub}</span>}
+                    </span>
+                    {!longWhen && <span className="shrink-0 text-[0.8125rem] text-stone-500 tabular-nums">{when}</span>}
                   </span>
-                  {!longWhen && <span className="shrink-0 text-[13px] text-stone-500 tabular-nums">{when}</span>}
                 </button>
               );
             })}
@@ -114,7 +117,7 @@ export function Agenda(props: { onOpenEvent(e: CalEvent): void; onNew(): void })
 
       <button
         onClick={props.onNew}
-        className="fixed right-5 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-30 grid size-14 place-items-center rounded-2xl bg-accent-600 text-white shadow-lg shadow-accent-900/20 transition hover:bg-accent-700 active:scale-95"
+        className="fixed right-[var(--inset-r)] bottom-[calc(var(--chrome-bottom)+1rem)] z-30 grid size-14 place-items-center rounded-2xl bg-accent-600 text-white shadow-lg shadow-accent-900/20 transition hover:bg-accent-700 active:scale-95 md:hidden"
         aria-label="Nieuwe afspraak"
       >
         <IconPlus width={26} height={26} />

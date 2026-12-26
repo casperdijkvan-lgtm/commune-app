@@ -76,7 +76,7 @@ export function Checklist<T extends ListItem>(props: {
           type="button"
           onClick={() => setEditId(item.id)}
           aria-label={`Bewerk ${item.text}`}
-          className={`min-h-13 min-w-0 flex-1 py-2 text-left text-[15px] leading-snug wrap-anywhere ${item.done ? 'text-stone-500 line-through' : ''}`}
+          className={`min-h-13 min-w-0 flex-1 py-2 text-left text-[0.9375rem] leading-snug wrap-anywhere ${item.done ? 'text-stone-500 line-through' : ''}`}
         >
           {item.text}
         </button>
@@ -93,12 +93,12 @@ export function Checklist<T extends ListItem>(props: {
   );
 
   return (
-    <div className="space-y-4 pb-16">
+    <div className="space-y-4 max-md:pb-16">
       <form
         onSubmit={submit}
-        className="kb-dock fixed inset-x-0 bottom-[calc(4.4rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-2xl px-4 pb-2"
+        className="kb-dock z-30 max-md:fixed max-md:inset-x-0 max-md:bottom-[var(--chrome-bottom)] max-md:mx-auto max-md:max-w-[44rem] max-md:pr-[var(--inset-r)] max-md:pb-2 max-md:pl-[var(--inset-l)]"
       >
-        <div className="flex items-center gap-2 rounded-2xl bg-white p-1.5 shadow-lg ring-1 ring-black/5 focus-within:ring-2 focus-within:ring-accent-500 dark:bg-stone-900 dark:ring-white/10">
+        <div className="flex items-center gap-2 rounded-2xl bg-white p-1.5 shadow-lg ring-1 md:shadow-sm ring-black/5 focus-within:ring-2 focus-within:ring-accent-500 dark:bg-stone-900 dark:ring-white/10">
           <input
             value={text}
             onChange={(e) => setText(e.target.value)}

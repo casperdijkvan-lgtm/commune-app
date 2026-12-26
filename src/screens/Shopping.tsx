@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Checklist } from '../components/Checklist';
-import { FavoritesDrawer } from '../components/FavoritesDrawer';
+import { FavoritesColumn, FavoritesDrawer } from '../components/FavoritesDrawer';
 import { IconCart } from '../components/Icons';
 import { useStore } from '../lib/store';
 
@@ -9,9 +9,9 @@ export function Shopping() {
   const open = useMemo(() => s.shopping.filter((i) => !i.done).sort((a, b) => a.created_at.localeCompare(b.created_at)), [s.shopping]);
   const done = useMemo(() => s.shopping.filter((i) => i.done).sort((a, b) => (b.done_at ?? '').localeCompare(a.done_at ?? '')), [s.shopping]);
   return (
-    <>
+    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-8">
       {/* ruimte rechts zodat het uitschuifknopje niet over de kruisjes valt */}
-      <div className="pr-5">
+      <div className="max-lg:pr-[calc(36px+env(safe-area-inset-right)-var(--inset-r))]">
         <Checklist
           placeholder="Wat moet er gehaald worden?"
           open={open}
@@ -26,7 +26,9 @@ export function Shopping() {
           onClearDone={s.clearShoppingDone}
         />
       </div>
+      {/* genoeg breedte: vaste boodschappen staan ernaast, zonder uitschuiven */}
+      <FavoritesColumn />
       <FavoritesDrawer />
-    </>
+    </div>
   );
 }

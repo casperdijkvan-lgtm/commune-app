@@ -60,7 +60,7 @@ function Step(props: { n: number; children: ReactNode }) {
   return (
     <li className="flex gap-3">
       <span className="grid size-7 shrink-0 place-items-center rounded-full bg-accent-100 text-sm font-semibold text-accent-700 dark:bg-accent-900/60 dark:text-accent-200">{props.n}</span>
-      <span className="min-w-0 flex-1 pt-0.5 text-[15px] leading-relaxed">{props.children}</span>
+      <span className="min-w-0 flex-1 pt-0.5 text-[0.9375rem] leading-relaxed">{props.children}</span>
     </li>
   );
 }

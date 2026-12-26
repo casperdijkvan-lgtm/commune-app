@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { IconCalendar, IconCamera, IconCart, IconChores, IconMeals, IconSettings } from './components/Icons';
+import { IconCalendar, IconCamera, IconCart, IconChores, IconMeals, IconPlus, IconSettings } from './components/Icons';
 import { InstallHint } from './components/InstallHint';
 import { Spinner, Toast } from './components/ui';
 import { watchKeyboard } from './lib/keyboard';
@@ -119,65 +119,70 @@ function Shell() {
   const openCount = s.shopping.filter((i) => !i.done).length;
   const photoDue = needsNextWeekPhoto(s.photos);
   const title = TABS.find((t) => t.id === tab)!.label;
+  // Elke tab begint op dezelfde linkerlijn. Lijsten en het rooster blijven leesbaar smal; foto's en de
+  // twee kolommen van boodschappen benutten de breedte.
+  const width = tab === 'bord' || tab === 'boodschappen' ? '' : 'max-w-2xl';
 
   return (
-    <div className="mx-auto min-h-dvh max-w-2xl">
-      <header className="sticky top-0 z-30 border-b border-stone-200/70 bg-stone-50/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl dark:border-stone-800/70 dark:bg-stone-950/85">
-        <div className="flex h-15 items-center justify-between px-4">
-          <div>
-            <div className="text-[11px] font-medium tracking-wide text-stone-500 uppercase">{s.household.name}</div>
-            <h1 className="-mt-0.5 text-xl font-semibold tracking-tight">{title}</h1>
+    <div className="min-h-dvh pl-[var(--sidebar)]">
+      <header className="scroll-edge-top sticky top-0 z-30 pt-[env(safe-area-inset-top)] pr-[var(--inset-r)] pl-[var(--inset-l)]">
+        <div className="mx-auto max-w-2xl lg:max-w-5xl">
+          <div className={`flex h-[var(--header)] items-center justify-between gap-3 ${width}`}>
+            <div className="min-w-0">
+              <div className="truncate text-[0.6875rem] font-medium tracking-wide text-stone-500 uppercase md:hidden short:hidden">{s.household.name}</div>
+              <h1 className="-mt-0.5 truncate text-xl font-semibold tracking-tight md:text-2xl short:text-lg">{title}</h1>
+            </div>
+            {tab === 'agenda' && (
+              <button type="button" onClick={() => openEvent(null)} className="btn-primary shrink-0 gap-1.5 max-md:hidden">
+                <IconPlus width={18} height={18} /> Nieuwe afspraak
+              </button>
+            )}
+            <button onClick={() => setSettingsOpen(true)} className="btn-icon -mr-2 shrink-0 md:hidden" aria-label="Instellingen">
+              <IconSettings width={24} height={24} />
+            </button>
           </div>
-          <button onClick={() => setSettingsOpen(true)} className="btn-icon" aria-label="Instellingen">
-            <IconSettings width={24} height={24} />
-          </button>
         </div>
       </header>
 
-      <main
-        className={
-          tab === 'eten' || tab === 'bord'
-            ? 'flex overflow-x-clip min-h-[calc(100dvh-3.75rem-1px-env(safe-area-inset-top))] flex-col px-3 pt-1.5 pb-[calc(4.75rem+env(safe-area-inset-bottom))]'
-            : 'px-4 pt-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))]'
-        }
-      >
-        {tab === 'eten' && <Meals />}
-        {tab === 'boodschappen' && <Shopping />}
-        {tab === 'klusjes' && <Chores />}
-        {tab === 'agenda' && <Agenda onOpenEvent={openEvent} onNew={() => openEvent(null)} />}
-        {tab === 'bord' && <Board />}
+      <main className="flex min-h-[calc(100dvh-var(--header)-env(safe-area-inset-top))] flex-col overflow-x-clip pt-2 pr-[var(--inset-r)] pb-[calc(var(--chrome-bottom)+1rem)] pl-[var(--inset-l)]">
+        <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col lg:max-w-5xl">
+          <div className={`flex w-full flex-1 flex-col ${width}`}>
+            {tab === 'eten' && <Meals />}
+            {tab === 'boodschappen' && <Shopping />}
+            {tab === 'klusjes' && <Chores />}
+            {tab === 'agenda' && <Agenda onOpenEvent={openEvent} onNew={() => openEvent(null)} />}
+            {tab === 'bord' && <Board />}
+          </div>
+        </div>
       </main>
 
-      <nav className="kb-hide fixed inset-x-0 bottom-0 z-40 border-t border-stone-200/70 bg-white/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl dark:border-stone-800/70 dark:bg-stone-900/90">
-        <div className="mx-auto grid max-w-2xl grid-cols-5">
-          {TABS.map((t) => {
-            const active = t.id === tab;
-            const Icon = t.icon;
-            return (
-              <button
-                key={t.id}
-                onClick={() => go(t.id)}
-                className={`relative flex flex-col items-center gap-0.5 pt-2.5 pb-2 text-[10.5px] font-medium tracking-tight transition ${
-                  active ? 'text-accent-700 dark:text-accent-400' : 'text-stone-500'
-                }`}
-                aria-current={active ? 'page' : undefined}
-              >
-                <span className={`grid h-8 w-14 place-items-center rounded-full transition ${active ? 'bg-accent-100 dark:bg-accent-900/50' : ''}`}>
-                  <Icon width={22} height={22} strokeWidth={active ? 2.2 : 1.8} />
-                </span>
-                {t.label}
+      <div className="scroll-edge-bottom kb-hide z-20 md:hidden" />
+      <nav className="tabbar kb-hide">
+        <div className="truncate px-3 pt-1 pb-2 text-lg font-semibold tracking-tight max-md:hidden short:py-1 short:text-base">{s.household.name}</div>
+        {TABS.map((t) => {
+          const active = t.id === tab;
+          const Icon = t.icon;
+          return (
+            <button key={t.id} type="button" onClick={() => go(t.id)} className="tab" aria-current={active ? 'page' : undefined}>
+              <span className="relative shrink-0">
+                <Icon strokeWidth={active ? 2.2 : 1.8} />
                 {t.id === 'bord' && photoDue && (
-                  <span className="absolute top-2 left-1/2 ml-3 size-2.5 rounded-full bg-red-500" aria-label="Foto voor volgende week ontbreekt" />
+                  <span className="absolute -top-0.5 -right-1 size-2.5 rounded-full bg-red-500" aria-label="Foto voor volgende week ontbreekt" />
                 )}
                 {t.id === 'boodschappen' && openCount > 0 && (
-                  <span className="absolute top-1.5 left-1/2 ml-3 min-w-5 rounded-full bg-accent-600 px-1.5 text-[10px] leading-5 font-semibold text-white">
+                  <span className="absolute -top-1 left-3.5 short:-left-2.5 min-w-[18px] rounded-full md:hidden bg-accent-600 px-1 text-center text-[10px] leading-[18px] font-semibold text-white">
                     {openCount}
                   </span>
                 )}
-              </button>
-            );
-          })}
-        </div>
+              </span>
+              {t.label}
+              {t.id === 'boodschappen' && openCount > 0 && <span className="ml-auto text-sm tabular-nums max-md:hidden">{openCount}</span>}
+            </button>
+          );
+        })}
+        <button type="button" onClick={() => setSettingsOpen(true)} className="tab max-md:hidden md:mt-2 short:mt-0">
+          <IconSettings strokeWidth={1.8} className="shrink-0" /> Instellingen
+        </button>
       </nav>
 
       <Settings open={settingsOpen} onClose={() => setSettingsOpen(false)} />
