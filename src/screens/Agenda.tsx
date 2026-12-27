@@ -50,12 +50,13 @@ export function Agenda(props: { onOpenEvent(e: CalEvent): void; onNew(): void })
 
   return (
     <div className="space-y-3 max-md:pb-16">
-      <div className="flex flex-wrap gap-1 pb-1 min-[360px]:gap-1.5">
+      {/* Even brede knoppen. De minimale breedte is die van het langste label, in rem: bij grote tekst komen er rijen bij. */}
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(3.5rem,1fr))] gap-1 pb-1 min-[360px]:grid-cols-[repeat(auto-fit,minmax(3.85rem,1fr))] min-[430px]:grid-cols-[repeat(auto-fit,minmax(4.7rem,1fr))] md:grid-cols-[repeat(auto-fill,6rem)] md:gap-1.5">
         {filters.map((f) => (
           <button
             key={f.value}
             onClick={() => setFilter(f.value)}
-            className={`h-9 flex-auto rounded-full px-0.5 text-xs md:flex-none md:px-4 font-medium tracking-tight whitespace-nowrap transition min-[360px]:text-[0.8125rem] ${
+            className={`h-9 rounded-full text-[0.5625rem] font-medium tracking-tight whitespace-nowrap transition min-[360px]:text-[0.65rem] min-[430px]:text-[0.8125rem] ${
               filter === f.value
                 ? 'bg-stone-900 text-white dark:bg-white dark:text-stone-900'
                 : 'bg-white text-stone-600 ring-1 ring-black/5 dark:bg-stone-900 dark:text-stone-300 dark:ring-white/10'
