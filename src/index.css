@@ -102,16 +102,24 @@
     height: var(--tabbar-height);
   }
   .tab {
-    @apply flex flex-auto flex-col items-center justify-center rounded-full font-medium tracking-tight text-stone-600 transition dark:text-stone-300;
+    @apply flex min-w-0 flex-1 flex-col items-center justify-center rounded-full font-medium whitespace-nowrap tracking-tight text-stone-600 transition dark:text-stone-300;
     gap: 1px;
     font-size: 10.5px;
     line-height: 14px;
   }
   .tab[aria-current] { @apply bg-accent-100 text-accent-700 dark:bg-accent-900/60 dark:text-accent-200; }
   .tab svg { width: 24px; height: 24px; }
+  /* alle knoppen zijn even breed; op een smal scherm past het langste label dan alleen kleiner */
+  @media (max-width: 429px) {
+    .tabbar { right: 8px; left: 8px; }
+    .tab { font-size: 9.5px; letter-spacing: -0.04em; }
+  }
+  @media (max-width: 389px) { .tab { font-size: 9px; } }
+  @media (max-width: 359px) { .tab { font-size: 8px; } }
   /* weinig hoogte: icoon naast de tekst */
   @media (max-height: 30rem) {
-    .tab { flex-direction: row; gap: 6px; font-size: 12px; }
+    .tabbar { max-width: 600px; }
+    .tab { flex-direction: row; gap: 5px; font-size: 11px; }
     .tab svg { width: 20px; height: 20px; }
   }
   @media (min-width: 48rem) {

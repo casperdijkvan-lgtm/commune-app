@@ -10,7 +10,7 @@ import { useStore } from '../lib/store';
 const PAGE = 6;
 
 /** Op zondag: volgende week heeft nog geen foto */
-export function needsNextWeekPhoto(photos: Map<string, unknown>): boolean {
+function needsNextWeekPhoto(photos: Map<string, unknown>): boolean {
   const t = today();
   return weekdayIndex(t) === 6 && !photos.has(addDays(startOfWeek(t), 7));
 }
@@ -105,9 +105,10 @@ function UploadButton(props: { weekStart: string; label: string; highlight?: boo
 }
 
 function PhotoCard({ weekStart }: { weekStart: string }) {
-  const { photos, photoUrl } = useStore();
+  const { photos, photoUrl, markPhotoSeen } = useStore();
   const photo = photos.get(weekStart);
   const [url, setUrl] = useState<string | null>(null);
+  const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const upload = useUpload(weekStart);
   const title = `Week ${isoWeekNumber(weekStart)}`;
@@ -118,6 +119,12 @@ function PhotoCard({ weekStart }: { weekStart: string }) {
     if (photo) void photoUrl(photo.path).then((u) => { if (alive) setUrl(u); });
     return () => { alive = false; };
   }, [photo, photoUrl]);
+
+  // Pas bekeken als de foto echt in beeld staat. Komt de app terug van de achtergrond, dan laadt de
+  // store de foto's opnieuw en loopt dit nog een keer.
+  useEffect(() => {
+    if (photo && url && loadedUrl === url && document.visibilityState === 'visible') markPhotoSeen(photo);
+  }, [photo, url, loadedUrl, markPhotoSeen]);
 
   return (
     <section>
@@ -143,7 +150,7 @@ function PhotoCard({ weekStart }: { weekStart: string }) {
         className="grid min-h-48 w-full place-items-center overflow-hidden rounded-2xl bg-stone-200 shadow-sm ring-1 ring-black/5 dark:bg-stone-800 dark:ring-white/10"
         aria-label={`Foto van ${title} openen`}
       >
-        {url ? <img src={url} alt="" className="w-full" /> : <Spinner />}
+        {url ? <img src={url} alt="" className="w-full" onLoad={() => setLoadedUrl(url)} /> : <Spinner />}
       </button>
       {upload.ui}
       {open && url && <PhotoViewer url={url} title={`Planbord ${title.toLowerCase()}`} onClose={() => setOpen(false)} />}

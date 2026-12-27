@@ -9,7 +9,7 @@ import { isConfigured, supabase } from './lib/supabase';
 import type { CalEvent, Household, Person, Role } from './lib/types';
 import { Agenda } from './screens/Agenda';
 import { Auth, NewPassword } from './screens/Auth';
-import { Board, needsNextWeekPhoto } from './screens/Board';
+import { Board } from './screens/Board';
 import { Chores } from './screens/Chores';
 import { EventSheet } from './screens/EventSheet';
 import { Meals } from './screens/Meals';
@@ -117,7 +117,6 @@ function Shell() {
 
   const openEvent = (e: CalEvent | null) => setEventSheet({ open: true, event: e });
   const openCount = s.shopping.filter((i) => !i.done).length;
-  const photoDue = needsNextWeekPhoto(s.photos);
   const title = TABS.find((t) => t.id === tab)!.label;
   // Elke tab begint op dezelfde linkerlijn. Lijsten en het rooster blijven leesbaar smal; foto's en de
   // twee kolommen van boodschappen benutten de breedte.
@@ -166,8 +165,8 @@ function Shell() {
             <button key={t.id} type="button" onClick={() => go(t.id)} className="tab" aria-current={active ? 'page' : undefined}>
               <span className="relative shrink-0">
                 <Icon strokeWidth={active ? 2.2 : 1.8} />
-                {t.id === 'bord' && photoDue && (
-                  <span className="absolute -top-0.5 -right-1 size-2.5 rounded-full bg-red-500" aria-label="Foto voor volgende week ontbreekt" />
+                {t.id === 'bord' && s.hasNewPhoto && (
+                  <span className="absolute -top-0.5 -right-1 size-2.5 rounded-full bg-red-500" role="img" aria-label="Nieuwe foto" />
                 )}
                 {t.id === 'boodschappen' && openCount > 0 && (
                   <span className="absolute -top-1 left-3.5 short:-left-2.5 min-w-[18px] rounded-full md:hidden bg-accent-600 px-1 text-center text-[10px] leading-[18px] font-semibold text-white">

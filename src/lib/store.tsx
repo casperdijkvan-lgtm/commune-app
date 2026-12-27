@@ -7,6 +7,9 @@ import type { CalEvent, Chore, Favorite, Household, ListItem, MealEntry, MealSta
 type Table = 'persons' | 'meal_entries' | 'week_photos' | 'shopping_items' | 'chores' | 'events';
 const TABLES: Table[] = ['persons', 'meal_entries', 'week_photos', 'shopping_items', 'chores', 'events'];
 
+/** In de gegevens van het account: tijdstip (ms) van de nieuwste planbordfoto die de gebruiker heeft bekeken */
+const PHOTO_SEEN = 'board_photo_seen_at';
+
 export const entryKey = (date: string, personId: string) => `${date}|${personId}`;
 
 export type EventDraft = Omit<CalEvent, 'id' | 'household_id' | 'created_at'> & { id?: string };
@@ -26,6 +29,8 @@ interface Store {
   chores: Chore[];
   events: CalEvent[];
   photos: Map<string, WeekPhoto>;
+  /** Een huisgenoot heeft een foto geplaatst die deze gebruiker nog niet heeft bekeken */
+  hasNewPhoto: boolean;
   toast: string | null;
   showToast(msg: string): void;
   ensureRange(from: string, to: string): void;
@@ -50,6 +55,7 @@ interface Store {
   deleteEvent(id: string): Promise<void>;
   /** false = mislukt (de melding is dan al getoond) */
   uploadPhoto(weekStart: string, file: Blob, crop: Crop): Promise<boolean>;
+  markPhotoSeen(photo: WeekPhoto): void;
   photoFile(path: string): Promise<Blob | null>;
   deletePhoto(weekStart: string): Promise<void>;
   photoUrl(path: string): Promise<string | null>;
@@ -180,6 +186,47 @@ export function HouseholdProvider(props: { household: Household; role: Role; use
       void supabase.removeChannel(channel);
     };
   }, [hid, loadFavorites]);
+
+  // Bekeken foto's staan bij het account, zodat het bolletje op elk toestel van de gebruiker klopt.
+  const [photoSeen, setPhotoSeen] = useState(0);
+  /** wat er bij het account staat; null = nog niet geladen */
+  const [photoSeenSaved, setPhotoSeenSaved] = useState<number | null>(null);
+
+  useEffect(() => {
+    const load = async () => {
+      const { data, error } = await supabase.auth.getUser();
+      if (error) { console.error(error); return; }
+      const at = Number(data.user.user_metadata?.[PHOTO_SEEN]) || 0;
+      setPhotoSeenSaved(at);
+      setPhotoSeen((prev) => Math.max(prev, at));
+    };
+    void load();
+    const onVisible = () => { if (document.visibilityState === 'visible') void load(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [userId]);
+
+  const markPhotoSeen = useCallback((photo: WeekPhoto) => {
+    setPhotoSeen((prev) => Math.max(prev, Date.parse(photo.created_at)));
+  }, []);
+
+  useEffect(() => {
+    if (photoSeenSaved === null || photoSeen <= photoSeenSaved) return;
+    // even wachten: de foto's op het bord laden kort na elkaar
+    const timer = window.setTimeout(() => {
+      void supabase.auth.updateUser({ data: { [PHOTO_SEEN]: photoSeen } }).then(({ error }) => {
+        if (error) console.error(error);
+        else setPhotoSeenSaved(photoSeen);
+      });
+    }, 400);
+    return () => window.clearTimeout(timer);
+  }, [photoSeen, photoSeenSaved]);
+
+  const hasNewPhoto = useMemo(
+    () => photoSeenSaved !== null
+      && [...photos.values()].some((p) => p.uploaded_by !== userId && Date.parse(p.created_at) > photoSeen),
+    [photos, photoSeen, photoSeenSaved, userId],
+  );
 
   const ensureRange = useCallback((from: string, to: string) => {
     const r = rangeRef.current;
@@ -445,11 +492,11 @@ export function HouseholdProvider(props: { household: Household; role: Role; use
   }, [hid, report]);
 
   const value: Store = {
-    household, role, userId, persons, residents, guests, me, entries, shopping, favorites, chores, events, photos,
+    household, role, userId, persons, residents, guests, me, entries, shopping, favorites, chores, events, photos, hasNewPhoto,
     toast, showToast, ensureRange, statusFor, setMeal, removeMeal, addGuest,
     addShopping, toggleShopping, editShopping, deleteShopping, clearShoppingDone, addFavorite, deleteFavorite,
     addChore, toggleChore, editChore, deleteChore, clearChoresDone, reorderChores,
-    saveEvent, deleteEvent, uploadPhoto, deletePhoto, photoUrl, photoFile, updatePerson, addResident, renameHousehold,
+    saveEvent, deleteEvent, uploadPhoto, deletePhoto, photoUrl, markPhotoSeen, photoFile, updatePerson, addResident, renameHousehold,
   };
 
   return <Ctx.Provider value={value}>{props.children}</Ctx.Provider>;
