@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type FormEvent, type ReactNode, type TouchEvent } from 'react';
 import { IconCheck, IconPlus, IconX } from './Icons';
 import { SortableList } from './SortableList';
-import { Empty } from './ui';
+import { Empty, NewTag } from './ui';
 import { focusInPlace } from '../lib/keyboard';
 import type { ListItem } from '../lib/types';
 
@@ -19,6 +19,7 @@ export function Checklist<T extends ListItem>(props: {
   onClearDone(): void;
   onReorder?(ids: string[]): void;
   onEdit(item: T, text: string): void;
+  isNew(item: T): boolean;
   /** Extra regel per item, alleen zichtbaar tijdens het aanpassen */
   details?(item: T): string;
 }) {
@@ -75,10 +76,11 @@ export function Checklist<T extends ListItem>(props: {
         <button
           type="button"
           onClick={() => setEditId(item.id)}
-          aria-label={`Bewerk ${item.text}`}
+          aria-label={`Bewerk ${item.text}${!item.done && props.isNew(item) ? ' (nieuw)' : ''}`}
           className={`min-h-13 min-w-0 flex-1 py-2 text-left text-[0.9375rem] leading-snug wrap-anywhere ${item.done ? 'text-stone-500 line-through' : ''}`}
         >
           {item.text}
+          {!item.done && props.isNew(item) && <> <NewTag /></>}
         </button>
       )}
       <button

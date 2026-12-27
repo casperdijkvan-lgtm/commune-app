@@ -2,10 +2,12 @@ import { useMemo } from 'react';
 import { Checklist } from '../components/Checklist';
 import { FavoritesColumn, FavoritesDrawer } from '../components/FavoritesDrawer';
 import { IconCart } from '../components/Icons';
+import { useNewItems } from '../lib/seen';
 import { useStore } from '../lib/store';
 
 export function Shopping() {
   const s = useStore();
+  const isNew = useNewItems('boodschappen', s.shopping);
   const open = useMemo(() => s.shopping.filter((i) => !i.done).sort((a, b) => a.created_at.localeCompare(b.created_at)), [s.shopping]);
   const done = useMemo(() => s.shopping.filter((i) => i.done).sort((a, b) => (b.done_at ?? '').localeCompare(a.done_at ?? '')), [s.shopping]);
   return (
@@ -19,6 +21,7 @@ export function Shopping() {
           emptyIcon={<IconCart width={26} height={26} />}
           emptyTitle="Niks nodig"
           emptyText="Zet hier wat er op is. Iedereen ziet het meteen."
+          isNew={isNew}
           onAdd={s.addShopping}
           onToggle={s.toggleShopping}
           onEdit={(i, text) => void s.editShopping(i.id, text)}

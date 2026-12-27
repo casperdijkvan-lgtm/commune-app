@@ -105,7 +105,7 @@ function UploadButton(props: { weekStart: string; label: string; highlight?: boo
 }
 
 function PhotoCard({ weekStart }: { weekStart: string }) {
-  const { photos, photoUrl, markPhotoSeen } = useStore();
+  const { photos, photoUrl, markSeen } = useStore();
   const photo = photos.get(weekStart);
   const [url, setUrl] = useState<string | null>(null);
   const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
@@ -123,8 +123,8 @@ function PhotoCard({ weekStart }: { weekStart: string }) {
   // Pas bekeken als de foto echt in beeld staat. Komt de app terug van de achtergrond, dan laadt de
   // store de foto's opnieuw en loopt dit nog een keer.
   useEffect(() => {
-    if (photo && url && loadedUrl === url && document.visibilityState === 'visible') markPhotoSeen(photo);
-  }, [photo, url, loadedUrl, markPhotoSeen]);
+    if (photo && url && loadedUrl === url && document.visibilityState === 'visible') markSeen('bord', Date.parse(photo.created_at));
+  }, [photo, url, loadedUrl, markSeen]);
 
   return (
     <section>

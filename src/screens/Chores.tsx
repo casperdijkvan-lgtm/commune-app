@@ -2,11 +2,13 @@ import { useMemo } from 'react';
 import { Checklist } from '../components/Checklist';
 import { IconChores } from '../components/Icons';
 import { momentLabel } from '../lib/dates';
+import { useNewItems } from '../lib/seen';
 import { useStore } from '../lib/store';
 import type { Chore } from '../lib/types';
 
 export function Chores() {
   const s = useStore();
+  const isNew = useNewItems('klusjes', s.chores);
   const open = useMemo(() => s.chores.filter((c) => !c.done), [s.chores]);
   const done = useMemo(() => s.chores.filter((c) => c.done).sort((a, b) => (b.done_at ?? '').localeCompare(a.done_at ?? '')), [s.chores]);
   const addedBy = (c: Chore) => {
@@ -24,6 +26,7 @@ export function Chores() {
         emptyIcon={<IconChores width={26} height={26} />}
         emptyTitle="Geen klusjes"
         emptyText="Voeg klusjes toe en sleep ze in volgorde van belangrijkheid."
+        isNew={isNew}
         onAdd={s.addChore}
         onToggle={s.toggleChore}
         onDelete={s.deleteChore}

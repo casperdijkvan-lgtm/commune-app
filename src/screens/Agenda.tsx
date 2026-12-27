@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
 import { IconBed, IconCalendar, IconCar, IconPlus, IconStar, IconUsers } from '../components/Icons';
-import { Empty } from '../components/ui';
+import { Empty, NewTag } from '../components/ui';
 import { addDays, dayLong, today } from '../lib/dates';
 import { eventEndDate, eventStartDate, eventTitle, eventWhen, isUpcoming, KIND_COLOR, KIND_LABEL, sortEvents } from '../lib/events';
+import { useNewItems } from '../lib/seen';
 import { useStore } from '../lib/store';
 import type { CalEvent, EventKind } from '../lib/types';
 
@@ -17,6 +18,7 @@ export function KindIcon({ kind, size = 16 }: { kind: EventKind; size?: number }
 
 export function Agenda(props: { onOpenEvent(e: CalEvent): void; onNew(): void }) {
   const s = useStore();
+  const isNew = useNewItems('agenda', s.events);
   const [filter, setFilter] = useState<Filter>('alles');
   const [showPast, setShowPast] = useState(false);
 
@@ -98,7 +100,10 @@ export function Agenda(props: { onOpenEvent(e: CalEvent): void; onNew(): void })
                   {/* bij grote tekst komt de tijd onder de titel */}
                   <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 leading-tight">
                     <span className="min-w-0 flex-[1_1_8rem]">
-                      <span className="block truncate text-[0.9375rem] font-medium">{eventTitle(e, s.persons)}</span>
+                      <span className="flex items-center gap-1.5 text-[0.9375rem] font-medium">
+                        <span className="truncate">{eventTitle(e, s.persons)}</span>
+                        {isNew(e) && isUpcoming(e) && <span className="shrink-0"><NewTag /></span>}
+                      </span>
                       {sub && <span className="block truncate text-xs text-stone-500">{sub}</span>}
                     </span>
                     {!longWhen && <span className="shrink-0 text-[0.8125rem] text-stone-500 tabular-nums">{when}</span>}

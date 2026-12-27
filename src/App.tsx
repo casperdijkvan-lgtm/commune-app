@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { IconCalendar, IconCamera, IconCart, IconChores, IconMeals, IconPlus, IconSettings } from './components/Icons';
 import { InstallHint } from './components/InstallHint';
 import { Spinner, Toast } from './components/ui';
 import { watchKeyboard } from './lib/keyboard';
 import { HouseholdProvider, useStore } from './lib/store';
+import { useTabFit } from './lib/tabfit';
 import { isConfigured, supabase } from './lib/supabase';
 import type { CalEvent, Household, Person, Role } from './lib/types';
 import { Agenda } from './screens/Agenda';
@@ -108,6 +109,9 @@ function Shell() {
 
   useEffect(watchKeyboard, []);
 
+  const nav = useRef<HTMLElement>(null);
+  useTabFit(nav);
+
   const go = (t: Tab) => {
     if (t === tab) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
     history.replaceState(null, '', `#/${t}`);
@@ -156,7 +160,7 @@ function Shell() {
       </main>
 
       <div className="scroll-edge-bottom kb-hide z-20 md:hidden" />
-      <nav className="tabbar kb-hide">
+      <nav ref={nav} className="tabbar kb-hide">
         <div className="truncate px-3 pt-1 pb-2 text-lg font-semibold tracking-tight max-md:hidden short:py-1 short:text-base">{s.household.name}</div>
         {TABS.map((t) => {
           const active = t.id === tab;
@@ -165,16 +169,17 @@ function Shell() {
             <button key={t.id} type="button" onClick={() => go(t.id)} className="tab" aria-current={active ? 'page' : undefined}>
               <span className="relative shrink-0">
                 <Icon strokeWidth={active ? 2.2 : 1.8} />
-                {t.id === 'bord' && s.hasNewPhoto && (
-                  <span className="absolute -top-0.5 -right-1 size-2.5 rounded-full bg-red-500" role="img" aria-label="Nieuwe foto" />
+                {t.id !== 'eten' && s.hasNew[t.id] && (
+                  // bij boodschappen kleurt op een telefoon het aantal rood
+                  <span className={`absolute -top-0.5 -right-1 size-2.5 rounded-full bg-red-500 ${t.id === 'boodschappen' ? 'max-md:hidden' : ''}`} />
                 )}
                 {t.id === 'boodschappen' && openCount > 0 && (
-                  <span className="absolute -top-1 left-3.5 short:-left-2.5 min-w-[18px] rounded-full md:hidden bg-accent-600 px-1 text-center text-[10px] leading-[18px] font-semibold text-white">
+                  <span className={`absolute -top-1 left-3.5 short:-left-2.5 min-w-[18px] rounded-full md:hidden px-1 text-center text-[10px] leading-[18px] font-semibold text-white ${s.hasNew.boodschappen ? 'bg-red-500' : 'bg-accent-600'}`}>
                     {openCount}
                   </span>
                 )}
               </span>
-              {t.label}
+              <span data-tab-label>{t.label}{t.id !== 'eten' && s.hasNew[t.id] && <span className="sr-only"> (nieuw)</span>}</span>
               {t.id === 'boodschappen' && openCount > 0 && <span className="ml-auto text-sm tabular-nums max-md:hidden">{openCount}</span>}
             </button>
           );

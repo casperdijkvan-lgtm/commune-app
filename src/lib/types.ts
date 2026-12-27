@@ -73,6 +73,8 @@ export interface CalEvent {
   person_id: string | null;
   guest_name: string | null;
   note: string | null;
+  /** account dat het toevoegde; null als dat account niet meer bestaat */
+  created_by: string | null;
   created_at: string;
 }
 

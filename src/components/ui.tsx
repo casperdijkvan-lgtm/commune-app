@@ -26,6 +26,13 @@ function useVisibleArea(active: boolean): CSSProperties | undefined {
   return area;
 }
 
+/** Bij iets dat een huisgenoot heeft toegevoegd sinds je laatste bezoek */
+export function NewTag() {
+  return (
+    <span className="inline-block rounded-full bg-red-500 px-1.5 align-[0.1em] text-[0.6875rem] leading-[1.125rem] font-semibold text-white no-underline">Nieuw</span>
+  );
+}
+
 export function Sheet(props: { open: boolean; onClose(): void; title: string; children: ReactNode; full?: boolean }) {
   const { open, onClose } = props;
   const area = useVisibleArea(open);
