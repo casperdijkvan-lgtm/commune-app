@@ -120,7 +120,6 @@ function Shell() {
   };
 
   const openEvent = (e: CalEvent | null) => setEventSheet({ open: true, event: e });
-  const openCount = s.shopping.filter((i) => !i.done).length;
   const title = TABS.find((t) => t.id === tab)!.label;
   // Elke tab begint op dezelfde linkerlijn. Lijsten en het rooster blijven leesbaar smal; foto's en de
   // twee kolommen van boodschappen benutten de breedte.
@@ -170,17 +169,10 @@ function Shell() {
               <span className="relative shrink-0">
                 <Icon strokeWidth={active ? 2.2 : 1.8} />
                 {t.id !== 'eten' && s.hasNew[t.id] && (
-                  // bij boodschappen kleurt op een telefoon het aantal rood
-                  <span className={`absolute -top-0.5 -right-1 size-2.5 rounded-full bg-red-500 ${t.id === 'boodschappen' ? 'max-md:hidden' : ''}`} />
-                )}
-                {t.id === 'boodschappen' && openCount > 0 && (
-                  <span className={`absolute -top-1 left-3.5 short:-left-2.5 min-w-[18px] rounded-full md:hidden px-1 text-center text-[10px] leading-[18px] font-semibold text-white ${s.hasNew.boodschappen ? 'bg-red-500' : 'bg-accent-600'}`}>
-                    {openCount}
-                  </span>
+                  <span className="absolute -top-0.5 -right-1 size-2.5 rounded-full bg-red-500" />
                 )}
               </span>
               <span data-tab-label>{t.label}{t.id !== 'eten' && s.hasNew[t.id] && <span className="sr-only"> (nieuw)</span>}</span>
-              {t.id === 'boodschappen' && openCount > 0 && <span className="ml-auto text-sm tabular-nums max-md:hidden">{openCount}</span>}
             </button>
           );
         })}
